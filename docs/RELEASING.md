@@ -1,6 +1,6 @@
 # Publishing FolderDrop
 
-Target repository: https://github.com/coreee7x/folderdrop. The Git repository is initialized locally; a configured remote alone does not mean the public repository or release exists. The app ID had no visible Store page when checked on 2026-12-01; only the Store's registration process can confirm ownership.
+Public source repository: https://github.com/coreee7x/folderdrop. The reviewed initial commit was uploaded on 2026-12-01. The App Store entry and signed release are still pending. The app ID had no visible Store page when checked on 2026-12-01; only the Store's registration process can confirm ownership.
 
 ## What is prepared
 
@@ -11,7 +11,7 @@ Target repository: https://github.com/coreee7x/folderdrop. The Git repository is
 
 ## 1. Publish the source repository
 
-Publish this repository as `coreee7x/folderdrop`, enable Issues and optionally GitHub private vulnerability reporting. The `.env`, `local/`, backups, generated archives and signing keys must remain excluded. Check `git status --ignored` and `git ls-files` before pushing.
+The public `coreee7x/folderdrop` repository is created and Issues are available. Optionally enable GitHub private vulnerability reporting. The `.env`, `local/`, backups, generated archives and signing keys must remain excluded. Check `git status --ignored` and `git ls-files` before pushing.
 
 The local commit contains an `Assisted-by:` trailer. If the certificate repository requires DCO, only the human contributor may sign that contribution personally. Do not have a bot add `Signed-off-by:`.
 

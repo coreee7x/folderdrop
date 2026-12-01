@@ -16,7 +16,7 @@ Checked locally on 2026-12-01. The public release and certificate issuance are s
 
 ## Prepared, not yet exercised externally
 
-- GitHub CI and the manually triggered signed-release workflow have been written. They cannot have run on GitHub until the repository is uploaded.
+- The source repository is public at https://github.com/coreee7x/folderdrop. GitHub CI started for initial commit 70267b2: https://github.com/coreee7x/folderdrop/actions/runs/46746246252. The manually triggered signed-release workflow has not been run because the issued certificate is still pending.
 - Signing delegates to native `occ integrity:sign-app` and `integrity:check-app` in a disposable Nextcloud image. The commands are available without installing a server. A trusted signed release cannot be generated or verified until Nextcloud issues the app certificate.
 - Store registration/release payload creation and API submission are prepared. No Store API token or account was used, and no release was submitted.
 - Store approval, actual installation on Hetzner and other Nextcloud major versions have not been tested or claimed.
