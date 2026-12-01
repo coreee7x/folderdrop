@@ -1,0 +1,23 @@
+# Administration
+
+FolderDrop supports Nextcloud 35 and PHP 8.3+. Install a signed release by extracting its single `folderdrop` directory into Nextcloud's `custom_apps` directory, assigning the normal Nextcloud service user as owner, then running the native `occ app:enable folderdrop` and `occ upgrade` commands. Restart the PHP workers if OPcache does not revalidate changed files. Managed providers may require installation through the App Store instead; this document does not grant filesystem access on Hetzner Storage Share.
+
+The server requires no extra database, Node.js runtime, cron process or external web service for this app. Standard Nextcloud filesystem, sharing, PHP/webserver upload and quota limits apply.
+
+## Public links
+
+Only the folder's owner can enable the mode on a public link. Enabling sets exactly CREATE (4). The picker offers descendant folders owned by the same user. Passwords, expiration dates and revocation use native Nextcloud authentication and share management. The local test instance enforces at least 10 characters and rejects common passwords; a different server can enforce a different password policy. Follow the instance's actual error message or generated-password option.
+
+The checkbox is under **Advanced settings** in the native public-link editor. The current UI is German. Wait for successful saving before distributing the link. Turning the mode off leaves CREATE in place unless the owner explicitly selects different native permissions. Turning the app off falls back to native upload-only sharing.
+
+## Upgrade and removal
+
+0.1.x was a local prototype using separate portal links. Its migration revokes only recorded app-created child shares whose owner and node IDs still match, then drops the old portal table. Keep a complete instance backup before any app upgrade. A first installation has no legacy links to migrate. Uploaded files and unrelated native shares remain intact.
+
+The app stores its mode as a native share attribute. Disabling/removing it does not delete ordinary links or grant reading access. If the feature is no longer needed, turn it off on the relevant links through Files before uninstalling.
+
+## Known limits
+
+Only Nextcloud 35 is declared. The guard recognizes the native Nextcloud 35 share-update endpoint through public middleware; this integration must be tested again for a new major server release. Team Folders and reshares of another user's folders are not supported. Uploads are non-resumable individual PUT requests; no chunking or local directory upload. Large folder lists are not paginated.
+
+The app makes no automatic network requests to third parties. Public folder names and relative paths are intentional shared information. See SECURITY.md for privacy details.

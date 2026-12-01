@@ -1,0 +1,34 @@
+import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+mkdirSync(join(root, 'local'), { recursive: true });
+const folder = mkdtempSync(join(root, 'local/ci-'));
+const project = `folderdrop-ci-${Date.now()}`;
+const server = createServer();
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const port = server.address().port;
+await new Promise(resolve => server.close(resolve));
+const secret = () => randomBytes(24).toString('hex');
+const settings = { HTTP_PORT: port, NC_ADMIN_USER: 'admin', NC_ADMIN_PASSWORD: secret(), DB_PASSWORD: secret(), DB_ROOT_PASSWORD: secret(), ARCHIV_PASSWORD: secret(), UNBERECHTIGT_PASSWORD: secret() };
+const environmentFile = join(folder, 'environment');
+writeFileSync(environmentFile, Object.entries(settings).map(([key, value]) => `${key}=${value}`).join('\n'));
+const context = ['compose', '--env-file', environmentFile, '--file', join(root, 'compose.app-test.yaml'), '--project-name', project];
+const compose = (args, options = {}) => execFileSync('docker', [...context, ...args], { cwd: root, stdio: 'inherit', ...options });
+const occ = args => compose(['exec', '-T', '-u', 'www-data', 'app', 'php', 'occ', ...args]);
+console.log(`Isolated integration test: ${project}, port ${port}. Development volumes are not used.`);
+try {
+  compose(['up', '-d', '--wait', '--wait-timeout', '600']);
+  occ(['app:enable', 'folderdrop']);
+  occ(['upgrade']);
+  for (const [user, password] of [['archiv', settings.ARCHIV_PASSWORD], ['test-unberechtigt', settings.UNBERECHTIGT_PASSWORD]]) {
+    compose(['exec', '-T', '-u', 'www-data', '-e', 'OC_PASS', 'app', 'php', 'occ', 'user:add', '--password-from-env', user], { env: { ...process.env, OC_PASS: password } });
+  }
+  execFileSync(process.execPath, ['scripts/verify-app.mjs'], { cwd: root, stdio: 'inherit', env: { ...process.env, FOLDERDROP_ENV_FILE: environmentFile, FOLDERDROP_COMPOSE_FILE: join(root, 'compose.app-test.yaml'), FOLDERDROP_COMPOSE_PROJECT: project, FOLDERDROP_RESULTS_FILE: join(root, 'local/app-ci-results.json'), FOTOCLOUD_TEST_PORT: String(port) } });
+} finally {
+  // Stop only this uniquely named test project. Retain its volumes for inspection; never prune the development stack.
+  compose(['down']);
+}

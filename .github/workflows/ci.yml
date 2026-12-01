@@ -1,0 +1,38 @@
+name: Validate FolderDrop
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --prefix tools/folderdrop-ui
+      - run: npm run build --prefix tools/folderdrop-ui
+      - run: node scripts/check-release.mjs
+      - run: node scripts/check-git-secrets.mjs
+      - name: PHP syntax and official App Store schema
+        run: |
+          docker run --rm --entrypoint sh -v "$PWD:/workspace:ro" nextcloud:35.0.3-apache -c 'find /workspace/apps/folderdrop -name "*.php" -print0 | xargs -0 -n1 php -l && php /workspace/scripts/check-app.php /workspace/apps/folderdrop /workspace/tools/schema/info.xsd'
+      - run: node scripts/ci-app.mjs
+      - run: node scripts/package-app.mjs --unsigned
+      - run: node --test scripts/test-release.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: folderdrop-validation
+          path: |
+            dist/*-unsigned.tar.gz
+            dist/*.sha256
+            local/app-ci-results.json
+          if-no-files-found: warn
+          retention-days: 7

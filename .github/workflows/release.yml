@@ -1,0 +1,48 @@
+name: Prepare signed release draft
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag, e.g. v0.2.1
+        type: string
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify tag and signing inputs
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          APP_SIGNING_KEY: ${{ secrets.APP_SIGNING_KEY }}
+          APP_SIGNING_CERTIFICATE: ${{ secrets.APP_SIGNING_CERTIFICATE }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const version = readFileSync('apps/folderdrop/appinfo/info.xml','utf8').match(/<version>([^<]+)<\/version>/)[1];
+          if (process.env.RELEASE_TAG !== 'v' + version) throw new Error('Tag must match info.xml version');
+          if (!process.env.APP_SIGNING_KEY || !process.env.APP_SIGNING_CERTIFICATE) throw new Error('Configure the issued signing certificate and private key first');
+          writeFileSync(process.env.RUNNER_TEMP + '/folderdrop.key', process.env.APP_SIGNING_KEY, {mode:0o600});
+          writeFileSync(process.env.RUNNER_TEMP + '/folderdrop.crt', process.env.APP_SIGNING_CERTIFICATE);
+          JS
+      - run: npm ci --prefix tools/folderdrop-ui
+      - run: npm run build --prefix tools/folderdrop-ui
+      - run: node scripts/check-release.mjs
+      - run: node scripts/ci-app.mjs
+      - name: Sign and validate release package
+        run: node scripts/package-app.mjs --key "$RUNNER_TEMP/folderdrop.key" --certificate "$RUNNER_TEMP/folderdrop.crt"
+      - name: Create reviewable GitHub release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: gh release create "$RELEASE_TAG" dist/folderdrop-*.tar.gz dist/*.sha256 --verify-tag --draft --title "FolderDrop $RELEASE_TAG" --notes-file docs/RELEASE_NOTES.md

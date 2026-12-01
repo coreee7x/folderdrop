@@ -1,0 +1,10 @@
+.env
+.env.*
+.git
+backups
+local
+node_modules
+**/node_modules
+dist
+*.sql
+*.tar*

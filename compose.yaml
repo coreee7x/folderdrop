@@ -1,0 +1,101 @@
+name: pfadfinder-fotocloud
+
+x-nextcloud: &nextcloud
+  image: pfadfinder-nextcloud:local
+  restart: unless-stopped
+  volumes:
+    - nextcloud:/var/www/html
+  environment: &nextcloud-env
+    MYSQL_HOST: db
+    MYSQL_DATABASE: nextcloud
+    MYSQL_USER: nextcloud
+    MYSQL_PASSWORD: ${DB_PASSWORD:?Bitte .env erzeugen}
+    REDIS_HOST: redis
+    REDIS_HOST_PASSWORD: ${REDIS_PASSWORD:?Bitte .env erzeugen}
+    PHP_MEMORY_LIMIT: 512M
+    PHP_UPLOAD_LIMIT: 512M
+    TZ: Europe/Berlin
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+
+services:
+  db:
+    image: ${MARIADB_IMAGE:-mariadb:11.4}
+    restart: unless-stopped
+    command: [--transaction-isolation=READ-COMMITTED, --binlog-format=ROW]
+    environment:
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Bitte .env erzeugen}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Bitte .env erzeugen}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+
+  redis:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Bitte .env erzeugen}
+    command: [sh, -c, 'exec redis-server --requirepass "$$REDIS_PASSWORD"']
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    <<: *nextcloud
+    build:
+      context: .
+      args:
+        NEXTCLOUD_IMAGE: ${NEXTCLOUD_IMAGE:-nextcloud:35.0.3-apache}
+    ports:
+      - '127.0.0.1:${HTTP_PORT:-8080}:80'
+    environment:
+      <<: *nextcloud-env
+      NEXTCLOUD_ADMIN_USER: ${NC_ADMIN_USER:-admin}
+      NEXTCLOUD_ADMIN_PASSWORD: ${NC_ADMIN_PASSWORD:?Bitte .env erzeugen}
+      NEXTCLOUD_TRUSTED_DOMAINS: localhost 127.0.0.1
+      OVERWRITECLIURL: http://localhost:${HTTP_PORT:-8080}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS http://localhost/status.php | php -r ''$$s=json_decode(stream_get_contents(STDIN),true); exit(!is_array($$s) || !($$s["installed"] ?? false) || ($$s["maintenance"] ?? true) || ($$s["needsDbUpgrade"] ?? true));''']
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 60s
+
+  cron:
+    <<: *nextcloud
+    pull_policy: never
+    entrypoint: /cron.sh
+    depends_on:
+      app:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Der Apache-Healthcheck gilt hier nicht: dieser Dienst startet crond.
+    healthcheck:
+      test: [CMD-SHELL, 'kill -0 1 && test -f /var/www/html/config/config.php && test -f /var/www/html/cron.php']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  nextcloud:
+  db:

@@ -1,0 +1,43 @@
+name: folderdrop-ci
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Test environment required}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Test environment required}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 3s
+      retries: 50
+  app:
+    image: nextcloud:35.0.3-apache
+    ports:
+      - '127.0.0.1:${HTTP_PORT:?Test port required}:80'
+    volumes:
+      - nextcloud:/var/www/html
+      - ./apps/folderdrop:/var/www/html/custom_apps/folderdrop:ro
+    environment:
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Test environment required}
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: ${NC_ADMIN_PASSWORD:?Test environment required}
+      NEXTCLOUD_TRUSTED_DOMAINS: 127.0.0.1 localhost
+      OVERWRITECLIURL: http://127.0.0.1:${HTTP_PORT}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS http://localhost/status.php | php -r ''$$s=json_decode(stream_get_contents(STDIN),true); exit(!is_array($$s) || !($$s["installed"] ?? false) || ($$s["maintenance"] ?? true) || ($$s["needsDbUpgrade"] ?? true));''']
+      interval: 5s
+      timeout: 10s
+      retries: 90
+      start_period: 30s
+volumes:
+  nextcloud:
+  db:
