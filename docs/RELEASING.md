@@ -2,12 +2,14 @@
 
 Public source repository: https://github.com/coreee7x/folderdrop. The reviewed initial commit was uploaded on 2026-12-01. The App Store entry and signed release are still pending. The app ID had no visible Store page when checked on 2026-12-01; only the Store's registration process can confirm ownership.
 
+Certificate request: https://github.com/nextcloud/app-certificate-requests/pull/1528. As of 2026-12-01 it is a draft containing one CSR file; the commit includes the contributor's personal sign-off and an `Assisted-by:` trailer, and the automated DCO check passed. The contributor must personally complete the DCO and AI-policy checkboxes before marking it ready for review. No certificate has been issued yet.
+
 ## What is prepared
 
 - App metadata in English/German, maintainer and issue/documentation URLs, SPDX license, full corresponding source and bundled license notices.
 - A locked frontend build, schema/secret/package checks, an isolated fresh-install integration suite, CI and a manually triggered signed-release workflow.
-- Public certificate request `local/signing/folderdrop.csr`; private key `local/signing/folderdrop.key`. Both remain outside Git. Never publish the `.key` file. `.gitignore` does not exclude it from OneDrive or another sync service; keep a secure private backup of the signing key.
-- Full certificate-request template in `docs/CERTIFICATE_REQUEST.md`. The human DCO sign-off is intentionally absent.
+- Public certificate request `local/signing/folderdrop.csr`; private key `local/signing/folderdrop.key`. These local files remain excluded from this app repository. Only the public CSR was uploaded to the certificate-request fork. Never publish the `.key` file. `.gitignore` does not exclude it from OneDrive or another sync service; keep a secure private backup of the signing key.
+- Full certificate-request template in `docs/CERTIFICATE_REQUEST.md`. Personal certification checkboxes are reserved for the human contributor.
 
 ## 1. Publish the source repository
 
