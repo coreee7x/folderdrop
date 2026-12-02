@@ -1,6 +1,6 @@
 # Release validation — FolderDrop 0.2.1
 
-Reviewed on **2026-12-02** against Nextcloud's app publishing requirements, AI Contribution Policy, contribution guidelines and license-header guidance. Technical preparation is complete for the declared Nextcloud 35 target. Human contributor review/live testing, trusted certificate issuance and App Store acceptance remain required.
+Reviewed on **2026-12-02** against Nextcloud's app publishing requirements, AI Contribution Policy, contribution guidelines and license-header guidance. Technical preparation is complete for the declared Nextcloud 35 target. The contributor reported completing all personal live tests on 2026-12-02. Personal source/dependency/license review has not been separately confirmed; trusted certificate issuance and App Store acceptance also remain required.
 
 ## Review scope
 
@@ -37,11 +37,13 @@ The isolated review instance was retained using `node scripts/ci-app.mjs --revie
 
 Agent-operated browser verification observed the English picker, navigation through `2026/SummerCamp` with existing files hidden, the native password gate followed by the German picker, and the checked extension option in both English and German native sharing editors. Saving the existing English share showed **Share saved**. The browser file-chooser operation was interrupted by the automation tool; a completed browser upload is **not** claimed. HTTP tests verified actual upload bytes and frontend tests exercised the upload logic.
 
+On **2026-12-02**, after receiving [HUMAN_REVIEW.md](HUMAN_REVIEW.md), the contributor reported successful completion of all personal live tests. This closes the pending manual browser tests. Personal source, dependency and licensing review was not separately confirmed.
+
 Unsigned artifact: `dist/folderdrop-0.2.1-unsigned.tar.gz`. SHA-256: `66480f706c5352afdd2906188bda547a5b225371dd09d2f3774f06a3215a382c`. This is a local test artifact, not a Store release. Its explicit runtime allowlist excludes credentials, keys, `.env`, fixtures, tests, build dependencies and development source.
 
 ## Remaining human and external steps
 
-1. The contributor must personally review and understand access control, dependency provenance, licensing and changes, and test the supported authenticated sharing and anonymous password/upload views. Repeat the browser upload manually. Follow [HUMAN_REVIEW.md](HUMAN_REVIEW.md). Agent-operated testing does not replace this AI-policy requirement.
+1. Personal live testing is reported complete. The contributor must also personally review and understand access control, dependency provenance, licensing and changes before publication. This separate review remains unconfirmed. Follow [HUMAN_REVIEW.md](HUMAN_REVIEW.md); agent review does not certify it on the contributor's behalf.
 2. Nextcloud must review the [certificate request](https://github.com/nextcloud/app-certificate-requests/pull/1528) and issue a trusted app certificate. No private signing key was uploaded.
 3. After issuance, test successful trusted signing, publish the reviewed release and register/submit it to the Store. Acceptance is controlled by Nextcloud. Hetzner installation and other Nextcloud major versions have not been tested or certified.
 

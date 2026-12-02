@@ -2,6 +2,8 @@
 
 Nextcloud's [AI Contribution Policy](https://github.com/nextcloud/.github/blob/master/AI_POLICY.md) requires the human contributor to understand and review the contribution and personally test it on a live instance. Automated and agent-operated tests are recorded in [VALIDATION.md](VALIDATION.md); they cannot complete this personal obligation.
 
+Status on **2026-12-02**: the contributor reported completing all personal live tests. The steps below remain as the repeatable procedure; personal source/dependency/license review has not been separately confirmed.
+
 ## Review the source
 
 Review the PHP under `apps/folderdrop/lib`, its template, `apps/folderdrop/js/public.js` and readable sharing source `tools/folderdrop-ui/sharing.js`. Verify CREATE-only permissions, ownership, password/session handling, folder filtering, native permission-update guards and migration scope. Check locked dependency identities, provenance and licenses, bundled notices and the AGPL source/license notices. Read the policy yourself before certifying compliance. Any DCO sign-off must be added personally by the human, never by the agent.
