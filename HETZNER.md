@@ -6,7 +6,7 @@ Compatibility update **2026-12-02**: the user reports Nextcloud **34.0.6** with 
 
 ## Result
 
-**Storage Share explicitly supports apps from the Nextcloud App Store. Installation of this unpublished private app has not been confirmed.** FolderDrop is a conventional Nextcloud PHP app, but that alone does not establish that Hetzner will install a local archive.
+**Storage Share explicitly supports apps from the Nextcloud App Store. FolderDrop 0.2.2 is now [published there](https://apps.nextcloud.com/apps/folderdrop) for Nextcloud 34 and 35.** Installation on the user's actual Hetzner instance remains to be verified through its Apps menu.
 
 | Question | Finding |
 | --- | --- |
@@ -15,12 +15,12 @@ Compatibility update **2026-12-02**: the user reports Nextcloud **34.0.6** with 
 | Upload app code through SSH/SFTP? | No SSH login and no SFTP/FTPS on Storage Share; WebDAV uploads user files, not PHP code into `custom_apps` |
 | Arbitrary administration commands? | Only Hetzner's provided OCC selection; support can assess other commands |
 | Support installation of private packages? | Not answered by the reviewed official documentation; obtain explicit confirmation |
-| FolderDrop available in the Store? | No; Nextcloud issued the signing certificate on 2026-12-02, but publication is pending |
+| FolderDrop available in the Store? | Yes; 0.2.2 is listed in the stable channel for Nextcloud 34 and 35, verified on 2026-12-02 |
 | Actual Hetzner instance compatible? | The reported Nextcloud 34.0.6 / PHP 8.5.13 combination is covered by FolderDrop 0.2.2; installation on the managed service remains unverified |
 
 ## Possible routes
 
-1. **App Store publication:** complete validation and Nextcloud's publication process. Then verify availability and compatibility on the particular Hetzner instance.
+1. **App Store installation:** search for FolderDrop in the instance's Apps menu, install and enable it, then verify the supported sharing/password/upload flows on that instance. The public listing and package are verified; the provider installation is still pending.
 2. **Private installation by Hetzner:** obtain explicit confirmation of package/signature requirements, reviews, costs and update handling. An archive or administrator account does not establish this capability.
 3. **Self-managed Nextcloud on Hetzner Cloud:** own apps can be installed under your own administration. You must operate, update and back up the server. This is a different product; no server was purchased or configured here.
 

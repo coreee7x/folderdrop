@@ -2,7 +2,7 @@
 
 [Deutsche Anleitung](README.de.md)
 
-Prepared release **0.2.2**, supporting Nextcloud 34 and 35. The validation targets are fresh Nextcloud 34.0.6 and 35.0.3 instances. Nextcloud issued the official signing certificate on 2026-12-02; App Store publication is pending. FolderDrop extends the normal public-folder sharing dialog. The earlier separate upload-portal interface has been removed.
+Published release **0.2.2**, supporting Nextcloud 34 and 35, is available in the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop). Validation used fresh Nextcloud 34.0.6 and 35.0.3 instances. FolderDrop extends the normal public-folder sharing dialog. The earlier separate upload-portal interface has been removed.
 
 ## Usage
 
@@ -59,7 +59,7 @@ The current app needs no persistent table. Uninstalling leaves ordinary CREATE-o
 - Own folders, public links and Nextcloud **34–35**. Internal group shares, reshares of another user's folders and Team Folders are unsupported.
 - Offered subfolder names are visible within the shared root. Share a narrower root when needed. Hiding dot-prefixed folders in the picker does not add a DAV access restriction.
 - Multiple-file selection with individual PUT requests, progress and results. No chunking, resume or local directory upload. Webserver/PHP upload limits apply.
-- English source with German translations selected through Nextcloud's language settings. The signing certificate is issued; App Store publication is pending. Other Nextcloud major versions and installation on Hetzner remain unverified.
+- English source with German translations selected through Nextcloud's language settings. Other Nextcloud major versions and installation on Hetzner remain unverified.
 
 Historical browser validation is recorded in `APP_TEST_RESULTS.md` in the source repository. License: AGPL-3.0-or-later; bundled libraries retain their original license notices.
 

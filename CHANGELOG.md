@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.2 — Unreleased
+## 0.2.2 — 2026-12-02
 
 - Support Nextcloud 34 and 35, with integration coverage for 34.0.6 and 35.0.3.
 - Use the public password-hash API available on both versions while retaining native password-bound session validation.

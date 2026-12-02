@@ -1,6 +1,8 @@
 # Publishing FolderDrop
 
-Public source repository: https://github.com/coreee7x/folderdrop. The current prepared version is **0.2.2**, adding tested Nextcloud 34.0.6 compatibility while retaining Nextcloud 35 support. Use this version for the first public release instead of the earlier 35-only 0.2.1 package. Public release publication and the App Store entry are still pending. Only the Store's registration process can confirm app-ID ownership.
+Version **0.2.2** was published on **2026-12-02** as a [GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.2) and in the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop), with stable releases for Nextcloud 34 and 35. The public download matches the locally tested signed archive. Installation on the user's Hetzner instance remains to be verified.
+
+The procedure below also describes future releases. Increment the app version and use a new version tag/archive for each release; the published 0.2.2 bytes and corresponding signatures are fixed.
 
 Certificate request https://github.com/nextcloud/app-certificate-requests/pull/1528 was merged into upstream `master` on **2026-12-02**. Nextcloud issued the public certificate in [commit 2f1b21e](https://github.com/nextcloud/app-certificate-requests/commit/2f1b21e20adcae760f7be4e8dc22f974e6dffb7b). It matches the existing private key and app ID `folderdrop`. Review the evidence and remaining human checks in [VALIDATION.md](VALIDATION.md) before publication; certificate issuance does not constitute App Store acceptance.
 

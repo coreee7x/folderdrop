@@ -1,6 +1,6 @@
 # Release validation — FolderDrop 0.2.2
 
-Validated on **2026-12-02** for Nextcloud **34–35**, specifically **34.0.6** (the user's reported Hetzner version) and **35.0.3**. The official images ran PHP **8.5.13**, which the user also confirmed for their Hetzner instance. The app still requires PHP 8.3+. Local compatibility with the reported server/runtime combination is verified; installation on Hetzner's managed service and App Store publication remain unverified.
+Validated on **2026-12-02** for Nextcloud **34–35**, specifically **34.0.6** (the user's reported Hetzner version) and **35.0.3**. The official images ran PHP **8.5.13**, which the user also confirmed for their Hetzner instance. The app still requires PHP 8.3+. Local compatibility with the reported server/runtime combination and public GitHub/Store publication are verified. Installation on Hetzner's managed service remains unverified.
 
 ## Compatibility change
 
@@ -33,13 +33,13 @@ Artifact: `dist/folderdrop-0.2.2.tar.gz`. SHA-256: `03ebc3aad8bf24a7272cad5b8f75
 
 Nextcloud issued the certificate in [commit 2f1b21e](https://github.com/nextcloud/app-certificate-requests/commit/2f1b21e20adcae760f7be4e8dc22f974e6dffb7b), following merged [request #1528](https://github.com/nextcloud/app-certificate-requests/pull/1528). Signing runs offline with the private key on stdin. The staged archive must pass native integrity checking on **both** supported test versions. Runtime allowlisting excludes private keys, credentials, fixtures, tests, build dependencies and development source.
 
-Store registration and release payloads were regenerated locally for `v0.2.2`; nothing has been submitted. Publish this new signed archive rather than the old 0.2.1 or unsigned test archives. Changing its bytes requires signing and generating the payloads again.
+The contributor completed publication on **2026-12-02**. The [GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.2) is public and the [Store listing](https://apps.nextcloud.com/apps/folderdrop) shows stable version 0.2.2 for Nextcloud 34 and 35. Both Store release links point to the signed GitHub asset. An independent public HTTP download returned 155,317 bytes with SHA-256 `03ebc3aad8bf24a7272cad5b8f759ed43e721f63d1abdd29b7faf1a4643a5f16`, exactly matching the tested local artifact. The published package and signatures were not rebuilt or changed during this documentation update.
 
 ## Human review and publication
 
 The contributor previously reported personally testing 0.2.1 on Nextcloud 35. That report does not certify the new 34 compatibility change. Personally review the password change, source, dependencies and licensing, then test the supported flows on 34.0.6 as described in [HUMAN_REVIEW.md](HUMAN_REVIEW.md). Agent-operated tests do not replace the human obligations in the [Nextcloud AI Contribution Policy](https://github.com/nextcloud/.github/blob/master/AI_POLICY.md).
 
-Publish the reviewed GitHub release and register/submit it to the Store using [RELEASING.md](RELEASING.md). Certificate issuance and local test success are not App Store acceptance or confirmation of provider installation. The [Hetzner assessment](../HETZNER.md) distinguishes those steps.
+Public GitHub and Store publication are complete. Verify installation and supported flows on the actual Hetzner instance next. The [Hetzner assessment](../HETZNER.md) distinguishes provider installation from the completed local compatibility and publication checks. See [RELEASING.md](RELEASING.md) for future release handling.
 
 ## References
 
