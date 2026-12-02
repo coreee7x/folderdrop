@@ -13,7 +13,7 @@ Documentation snapshot: **2026-12-01**. Only public documentation was reviewed; 
 | Upload app code through SSH/SFTP? | No SSH login and no SFTP/FTPS on Storage Share; WebDAV uploads user files, not PHP code into `custom_apps` |
 | Arbitrary administration commands? | Only Hetzner's provided OCC selection; support can assess other commands |
 | Support installation of private packages? | Not answered by the reviewed official documentation; obtain explicit confirmation |
-| FolderDrop available in the Store? | No; 0.2.1 is prepared, with certificate issuance and publication pending |
+| FolderDrop available in the Store? | No; Nextcloud issued the signing certificate on 2026-12-02, but publication is pending |
 | Actual Hetzner instance compatible? | Unverified; FolderDrop declares only Nextcloud 35 and PHP 8.3+ |
 
 ## Possible routes

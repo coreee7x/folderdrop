@@ -1,8 +1,8 @@
 # Publishing FolderDrop
 
-Public source repository: https://github.com/coreee7x/folderdrop. The reviewed initial commit was uploaded on 2026-12-01. The App Store entry and signed release are still pending. The app ID had no visible Store page when checked on 2026-12-01; only the Store's registration process can confirm ownership.
+Public source repository: https://github.com/coreee7x/folderdrop. A locally signed 0.2.1 archive has passed Nextcloud's native integrity check. Public release publication and the App Store entry are still pending. The app ID had no visible Store page when checked on 2026-12-01; only the Store's registration process can confirm ownership.
 
-Certificate request: https://github.com/nextcloud/app-certificate-requests/pull/1528. It contains one public CSR file; the commit includes the contributor's personal sign-off and an `Assisted-by:` trailer, and the automated DCO check passed. The contributor has completed the personal DCO and AI-policy checkboxes. Certificate issuance still requires upstream review. Review the evidence and remaining human checks in [VALIDATION.md](VALIDATION.md) before publication. No certificate has been issued yet.
+Certificate request https://github.com/nextcloud/app-certificate-requests/pull/1528 was merged into upstream `master` on **2026-12-02**. Nextcloud issued the public certificate in [commit 2f1b21e](https://github.com/nextcloud/app-certificate-requests/commit/2f1b21e20adcae760f7be4e8dc22f974e6dffb7b). It matches the existing private key and app ID `folderdrop`. Review the evidence and remaining human checks in [VALIDATION.md](VALIDATION.md) before publication; certificate issuance does not constitute App Store acceptance.
 
 ## What is prepared
 
@@ -23,7 +23,7 @@ Follow https://nextcloudappstore.readthedocs.io/en/latest/developer.html#obtaini
 
 Create a contribution to `nextcloud/app-certificate-requests` containing only `folderdrop/folderdrop.csr` with the contents of the local `.csr`. Keep the complete upstream pull-request template. The human must read the linked AI/DCO policies, check their own certification box and personally sign every certificate-request commit with their real name and email. The prepared text discloses Codex assistance. Do not upload `.key` files.
 
-Nextcloud must issue the certificate; this is an external step and cannot be simulated locally. Save the returned public certificate as `local/signing/folderdrop.crt`. A self-signed certificate cannot be used for the Store.
+The issued public certificate is saved locally as `local/signing/folderdrop.crt`, valid from 2026-12-02 through 2037-03-09. Its SHA-256 fingerprint is `71:83:7F:CF:1A:26:A2:7F:60:78:14:0F:61:1E:B6:32:27:C9:7C:75:B9:CE:18:A8:AA:44:5C:0B:FD:34:22:B0`. Retrieve it from the pinned upstream commit above when restoring this setup. Keep the matching private key private. A self-signed certificate cannot be used for the Store.
 
 ## 3. Build, test and sign
 

@@ -14,7 +14,7 @@ FolderDrop adds **Upload with folder selection** to Nextcloud's native sharing d
 
 ## Requirements and status
 
-Prepared version **0.2.1**, Nextcloud **35**, PHP **8.3+**. English is the source language; German interface translations follow Nextcloud's language settings. A [German user guide](apps/folderdrop/README.de.md) is included. Publication and the certificate issued by Nextcloud are pending; this version is not yet available in the App Store.
+Prepared version **0.2.1**, Nextcloud **35**, PHP **8.3+**. English is the source language; German interface translations follow Nextcloud's language settings. A [German user guide](apps/folderdrop/README.de.md) is included. Nextcloud issued the signing certificate on 2026-12-02. Publication is pending; this version is not yet available in the App Store.
 
 Public links to folders owned by the contributor are supported. Team Folders and reshares of another user's folders are not supported. Uploads do not use chunking or resume. Wait for successful saving before distributing a link.
 

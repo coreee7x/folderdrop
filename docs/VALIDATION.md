@@ -1,6 +1,6 @@
 # Release validation — FolderDrop 0.2.1
 
-Reviewed on **2026-12-02** against Nextcloud's app publishing requirements, AI Contribution Policy, contribution guidelines and license-header guidance. Technical preparation is complete for the declared Nextcloud 35 target. The contributor reported completing all personal live tests on 2026-12-02. Personal source/dependency/license review has not been separately confirmed; trusted certificate issuance and App Store acceptance also remain required.
+Reviewed on **2026-12-02** against Nextcloud's app publishing requirements, AI Contribution Policy, contribution guidelines and license-header guidance. Technical preparation is complete for the declared Nextcloud 35 target. The contributor reported completing all personal live tests on 2026-12-02. Nextcloud has issued the certificate and trusted signing passed. Personal source/dependency/license review has not been separately confirmed; App Store publication and acceptance remain pending.
 
 ## Review scope
 
@@ -39,13 +39,18 @@ Agent-operated browser verification observed the English picker, navigation thro
 
 On **2026-12-02**, after receiving [HUMAN_REVIEW.md](HUMAN_REVIEW.md), the contributor reported successful completion of all personal live tests. This closes the pending manual browser tests. Personal source, dependency and licensing review was not separately confirmed.
 
-Unsigned artifact: `dist/folderdrop-0.2.1-unsigned.tar.gz`. SHA-256: `66480f706c5352afdd2906188bda547a5b225371dd09d2f3774f06a3215a382c`. This is a local test artifact, not a Store release. Its explicit runtime allowlist excludes credentials, keys, `.env`, fixtures, tests, build dependencies and development source.
+Pre-certificate unsigned test artifact: `dist/folderdrop-0.2.1-unsigned.tar.gz`. SHA-256: `66480f706c5352afdd2906188bda547a5b225371dd09d2f3774f06a3215a382c`. This records the earlier local test build. The explicit runtime allowlist excludes credentials, keys, `.env`, fixtures, tests, build dependencies and development source.
+
+## Issued certificate and signed artifact
+
+Nextcloud merged [request #1528](https://github.com/nextcloud/app-certificate-requests/pull/1528) into `master` and issued the certificate in [commit 2f1b21e](https://github.com/nextcloud/app-certificate-requests/commit/2f1b21e20adcae760f7be4e8dc22f974e6dffb7b) on **2026-12-02**. The public certificate was retrieved from that pinned commit, checked for app ID, validity and a match with the existing private key, then used for native offline signing. Nextcloud 35.0.3's `integrity:check-app` accepted the trusted signature. The private key was passed on stdin and was not uploaded or included in the archive.
+
+Signed artifact: `dist/folderdrop-0.2.1.tar.gz`. SHA-256: `51edec1406c6fe84a645b5a925409884ff94bdaba27eb351104b68d3366cc8b9`. English and German runtime documentation now reflects certificate issuance. Store registration and release submission have not been performed.
 
 ## Remaining human and external steps
 
 1. Personal live testing is reported complete. The contributor must also personally review and understand access control, dependency provenance, licensing and changes before publication. This separate review remains unconfirmed. Follow [HUMAN_REVIEW.md](HUMAN_REVIEW.md); agent review does not certify it on the contributor's behalf.
-2. Nextcloud must review the [certificate request](https://github.com/nextcloud/app-certificate-requests/pull/1528) and issue a trusted app certificate. No private signing key was uploaded.
-3. After issuance, test successful trusted signing, publish the reviewed release and register/submit it to the Store. Acceptance is controlled by Nextcloud. Hetzner installation and other Nextcloud major versions have not been tested or certified.
+2. Publish the reviewed signed release and register/submit it to the Store. Acceptance is controlled by Nextcloud. Hetzner installation and other Nextcloud major versions have not been tested or certified.
 
 See [RELEASING.md](RELEASING.md). Historical prototype reports remain explicitly historical.
 

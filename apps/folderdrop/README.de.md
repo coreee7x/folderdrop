@@ -28,4 +28,4 @@ Englisch ist die Quellsprache. Die App verwendet Nextclouds Sprachwahl. Bei deut
 - Mehrere Dateien werden einzeln mit Fortschritt und eigener Rückmeldung übertragen. Es gibt keine Upload-Chunks, Wiederaufnahme oder Übertragung ganzer lokaler Ordner.
 - Es gibt keine Telemetrie und keinen externen Upload-Dienst.
 
-Die Veröffentlichung im App Store und das offizielle Signierungszertifikat stehen noch aus. Installations- und Entwickleranleitung: [English README](README.md). Kontakt: https://github.com/coreee7x/folderdrop/issues. Vertrauliche Sicherheitsmeldungen: [SECURITY.md](SECURITY.md).
+Nextcloud hat das offizielle Signierungszertifikat am 02.12.2026 ausgestellt; die Veröffentlichung im App Store steht noch aus. Installations- und Entwickleranleitung: [English README](README.md). Kontakt: https://github.com/coreee7x/folderdrop/issues. Vertrauliche Sicherheitsmeldungen: [SECURITY.md](SECURITY.md).
