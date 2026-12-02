@@ -2,7 +2,7 @@
 
 [English documentation](README.md)
 
-FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud. Gäste können einen vorhandenen Unterordner auswählen und Dateien hochladen. Vorhandene Dateien, Vorschauen und Downloads bleiben verborgen. Version 0.2.2 unterstützt Nextcloud 34–35 und PHP ab 8.3; geprüft werden insbesondere Nextcloud 34.0.6 und 35.0.3.
+FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud. Gäste können einen vorhandenen Unterordner auswählen und Dateien hochladen. Vorhandene Dateien, Vorschauen und Downloads bleiben verborgen. FolderDrop unterstützt Nextcloud 34–35 und PHP ab 8.3; geprüft werden insbesondere Nextcloud 34.0.6 und 35.0.3.
 
 ## Bedienung
 
@@ -13,7 +13,7 @@ FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud. Gäste können ein
 
 Die Option setzt genau das Recht **Erstellen (4)**. Gäste sehen nur Ordnernamen innerhalb der Freigabe und laden in den geöffneten Ordner hoch. Der Startordner ist ebenfalls ein Upload-Ziel. Neue Unterordner erscheinen automatisch. Es entstehen keine zusätzlichen öffentlichen Links.
 
-Ab Version **0.2.3** verwendet die Option Nextclouds native Checkbox. Beim Anhaken wird sofort **Nur hochladen** gewählt. Die benutzerdefinierten Einzelrechte werden ausgeblendet und widersprüchliche Freigabearten ausgegraut. **Erstellen** bleibt für Uploads notwendig. Passwort und Ablaufdatum bleiben bedienbar. Beim Ausschalten werden die normalen Berechtigungsoptionen wieder verfügbar. Der Erklärungstext ist als Tooltip und barrierefreie Beschreibung hinterlegt. Dieses Update ist noch nicht im App Store veröffentlicht.
+Ab Version **0.2.3** verwendet die Option Nextclouds native Checkbox. Beim Anhaken wird sofort **Nur hochladen** gewählt. Die benutzerdefinierten Einzelrechte werden ausgeblendet und widersprüchliche Freigabearten ausgegraut. **Erstellen** bleibt für Uploads notwendig. Passwort und Ablaufdatum bleiben bedienbar. Beim Ausschalten werden die normalen Berechtigungsoptionen wieder verfügbar. Der Erklärungstext ist als Tooltip und barrierefreie Beschreibung hinterlegt.
 
 Schalte die Option aus, bevor du andere native Berechtigungen auswählst. Das Ausschalten allein lässt den Link auf „Nur hochladen“ stehen. Das Löschen des normalen Links widerruft auch die Ordnerauswahl. Ohne aktivierte App bleibt die native Dateiablage mit Erstellen-Recht erhalten.
 
@@ -30,4 +30,4 @@ Englisch ist die Quellsprache. Die App verwendet Nextclouds Sprachwahl. Bei deut
 - Mehrere Dateien werden einzeln mit Fortschritt und eigener Rückmeldung übertragen. Es gibt keine Upload-Chunks, Wiederaufnahme oder Übertragung ganzer lokaler Ordner.
 - Es gibt keine Telemetrie und keinen externen Upload-Dienst.
 
-Version 0.2.2 ist seit dem 02.12.2026 im [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop) für Nextcloud 34 und 35 veröffentlicht. Installations- und Entwickleranleitung: [English README](README.md). Kontakt: https://github.com/coreee7x/folderdrop/issues. Vertrauliche Sicherheitsmeldungen: [SECURITY.md](SECURITY.md).
+FolderDrop ist im [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop) für Nextcloud 34 und 35 verfügbar. Installations- und Entwickleranleitung: [English README](README.md). Kontakt: https://github.com/coreee7x/folderdrop/issues. Vertrauliche Sicherheitsmeldungen: [SECURITY.md](SECURITY.md).

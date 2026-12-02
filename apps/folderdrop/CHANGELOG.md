@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4 — 2026-12-03
+
+- Refresh English and German App Store descriptions with clearer use cases, setup steps and compatibility/privacy details.
+- Add real screenshots of native sharing, guest folder selection and upload destinations to the Store metadata.
+- Redesign the GitHub overview with a vector banner, feature gallery, installation links and a German landing page.
+- Keep the 0.2.3 PHP, JavaScript, CSS, permissions and dependencies unchanged; this is a metadata and documentation release.
+
 ## 0.2.3 — 2026-12-03 (prepared update)
 
 - Match native sharing options using Nextcloud's checkbox component, with a compact English/German tooltip and accessible description.

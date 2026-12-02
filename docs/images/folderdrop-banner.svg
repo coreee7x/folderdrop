@@ -1,0 +1,32 @@
+<!-- SPDX-FileCopyrightText: 2026 Finn Beck
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title description">
+  <title id="title">FolderDrop — Collect files. Keep existing files private.</title>
+  <desc id="description">Folder selection for native Nextcloud file drops. One link, the right upload folder, no access to existing files.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1"><stop stop-color="#071b36"/><stop offset="1" stop-color="#073b64"/></linearGradient>
+    <linearGradient id="folder" x2="0.8" y2="1"><stop stop-color="#5bdbff"/><stop offset="1" stop-color="#0082c9"/></linearGradient>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="url(#background)"/>
+  <circle cx="1180" cy="50" r="230" fill="#009bdf" opacity=".1"/>
+  <circle cx="1200" cy="400" r="300" fill="#009bdf" opacity=".08"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="64" y="72" fill="#6edbff" font-size="16" font-weight="700" letter-spacing="3">NEXTCLOUD FILE DROP + FOLDER SELECTION</text>
+    <text x="60" y="150" fill="#fff" font-size="68" font-weight="700" letter-spacing="-2">FolderDrop</text>
+    <text x="64" y="214" fill="#fff" font-size="32" font-weight="700">Collect files in the right folder.</text>
+    <text x="64" y="261" fill="#c7deef" font-size="24">Keep existing files private.</text>
+    <g fill="#d5edfa" font-size="17">
+      <rect x="64" y="310" width="150" height="42" rx="21" fill="#ffffff" fill-opacity=".08"/>
+      <text x="89" y="337">One public link</text>
+      <rect x="228" y="310" width="162" height="42" rx="21" fill="#ffffff" fill-opacity=".08"/>
+      <text x="250" y="337">Choose a folder</text>
+      <rect x="404" y="310" width="146" height="42" rx="21" fill="#ffffff" fill-opacity=".08"/>
+      <text x="430" y="337">Upload only</text>
+    </g>
+  </g>
+  <g transform="translate(875 100)">
+    <rect x="-28" y="-22" width="294" height="254" rx="34" fill="#0082c9" opacity=".13"/>
+    <path d="M16 20h72l28 28h108a18 18 0 0 1 18 18v126a18 18 0 0 1-18 18H16a18 18 0 0 1-18-18V38a18 18 0 0 1 18-18Z" fill="url(#folder)"/>
+    <path d="M120 159V90m-28 28 28-28 28 28" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

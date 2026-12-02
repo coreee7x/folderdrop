@@ -1,35 +1,70 @@
-# FolderDrop
+<p align="center">
+  <img src="docs/images/folderdrop-banner.svg" alt="FolderDrop — collect files in the right folder, keep existing files private" width="100%">
+</p>
 
-**Choose a folder and upload files without seeing existing files.**
+# FolderDrop for Nextcloud
 
-FolderDrop adds **Upload with folder selection** to Nextcloud's native sharing dialog. The public link stays the same. Guests browse existing subfolders and upload directly to their chosen destination. The link keeps CREATE-only permissions; existing files, previews and downloads remain inaccessible.
+**A Nextcloud file drop with folder selection. Collect photos and files without exposing existing files.**
 
-## Features
+[![Nextcloud](https://img.shields.io/badge/Nextcloud-34%E2%80%9335-0082c9)](https://apps.nextcloud.com/apps/folderdrop)
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4)](docs/ADMIN.md)
+[![Validate FolderDrop](https://github.com/coreee7x/folderdrop/actions/workflows/ci.yml/badge.svg)](https://github.com/coreee7x/folderdrop/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-216e39)](LICENSE)
 
-- Extends native sharing settings without patching Nextcloud core.
-- Uses Nextcloud's checkbox design and immediately selects upload-only permissions; conflicting controls are unavailable while folder selection is enabled.
-- Folder navigation, breadcrumbs and multiple-file selection.
-- Native passwords, expiration dates and link revocation.
-- Nextcloud Public DAV uploads with progress and a result for each file.
-- No telemetry, external upload platform or additional database table.
+[**Install from the Nextcloud App Store →**](https://apps.nextcloud.com/apps/folderdrop) · [Signed releases](https://github.com/coreee7x/folderdrop/releases/latest) · [Deutsche Übersicht](README.de.md)
 
-## Requirements and status
+FolderDrop adds **Upload with folder selection** to Nextcloud's native sharing sidebar. Send one public link. Guests open an existing folder and upload directly to it, without a Nextcloud account. Existing files, previews and downloads remain inaccessible.
 
-Published version **0.2.3**, Nextcloud **34–35**, PHP **8.3+**. Install from the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop) or download the [signed GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.3). English is the source language; German interface translations follow Nextcloud's language settings. A [German user guide](apps/folderdrop/README.de.md) is included.
+![Guest view: choose an existing folder before uploading event photos](docs/images/folderdrop-folder-picker-en.jpg)
 
-Version **0.2.3** was published on **2026-12-03**, with a native checkbox and consistent permission controls. Existing installations can update through Nextcloud's Apps page once their cached Store catalog refreshes.
+## Less sorting after the event
 
-Public links to folders owned by the contributor are supported. Team Folders and reshares of another user's folders are not supported. Uploads do not use chunking or resume. Wait for successful saving before distributing a link.
+Collect scout camp photos by day, club documents by group, or project contributions by destination. Guests choose the right folder themselves. New subfolders appear automatically, and the original public link stays the same.
 
-## Usage
+| For contributors | For folder owners |
+| --- | --- |
+| Choose a destination with folders and breadcrumbs | Enable one option in the native sharing dialog |
+| Upload multiple files with progress and individual results | Keep native passwords, expiration and revocation |
+| Contribute without a Nextcloud account | Keep existing files hidden and prevent overwrites |
 
-**Files → share your folder → Customize link → Advanced settings → Upload with folder selection → Update share.**
+## Start with one checkbox
 
-Set the password and expiration date in the same native dialog. Password rules come from the Nextcloud instance; the local test instance requires at least 10 characters. Turning the option off does not add READ permission.
+1. Install **FolderDrop** from your Nextcloud **Apps** page.
+2. Open your folder's **Sharing** sidebar and choose **Customize link**.
+3. Under **Advanced settings**, enable **Upload with folder selection**, then **Update share**.
+4. Wait for successful saving and send the normal public link.
 
-[User guide](apps/folderdrop/README.md) · [Administration and installation](docs/ADMIN.md) · [Security and privacy](SECURITY.md)
+FolderDrop immediately selects **Upload only**, hides individual custom rights and grays out conflicting permission presets. Turning the option off restores the controls without granting read access. Password and expiration settings remain available.
 
-## Development and validation
+![Native Nextcloud sharing sidebar with Upload with folder selection enabled](docs/images/folderdrop-native-sharing-en.jpg)
+
+## The destination stays clear
+
+Guests can navigate into subfolders or upload to the shared root. The current upload destination appears above the file selector. Existing files are preserved if an uploaded name is already in use.
+
+![Breadcrumbs and upload destination inside the Summer camp 2026 folder](docs/images/folderdrop-upload-destination-en.jpg)
+
+[View all six screenshots in English and German](docs/SCREENSHOTS.md)
+
+## Privacy and compatibility
+
+- **Nextcloud 34–35, PHP 8.3+.** Tested on Nextcloud 34.0.6 and 35.0.3.
+- Public links to **folders you own**. Team Folders and reshares of another user's folders are not supported.
+- Guests can see **folder names** inside the share. Existing file names, contents, previews, downloads and file counts are not shown.
+- Uploads go to your own Nextcloud through native Public DAV. No external upload service or telemetry.
+- Files upload individually; chunking, resumable uploads and whole local-folder uploads are not supported.
+- Password rules, quotas and upload-size limits come from your Nextcloud instance.
+
+## Documentation and support
+
+[User guide](apps/folderdrop/README.md) · [German user guide](apps/folderdrop/README.de.md) · [Administration](docs/ADMIN.md) · [Security and privacy](SECURITY.md) · [Report a bug](https://github.com/coreee7x/folderdrop/issues)
+
+Install the signed **FolderDrop app archive**, not the repository ZIP. This repository contains the app plus an optional Docker development environment. The Nextcloud server does not need Node.js or a separate FolderDrop service.
+
+<details>
+<summary><strong>Development and validation</strong></summary>
+
+Node.js 22+ and Docker Compose are required for development.
 
 ```sh
 npm ci --prefix tools/folderdrop-ui
@@ -41,16 +76,12 @@ node scripts/ci-app.mjs
 node scripts/package-app.mjs --unsigned
 ```
 
-Development and tests require Node.js 22+ and Docker Compose. The Nextcloud server does not need a Node.js process. CI tests both Nextcloud 34.0.6 and 35.0.3. Set `FOLDERDROP_NEXTCLOUD_VERSION=34.0.6` to select the older server for local PHP/integration tests; the default is 35.0.3. Integration tests create a separate fresh instance with synthetic fixtures and do not use the development photo archive. Test containers are stopped afterwards; volumes remain available for inspection.
+CI checks Nextcloud 34.0.6 and 35.0.3. Set `FOLDERDROP_NEXTCLOUD_VERSION=34.0.6` for the older local test image; the default is 35.0.3. Integration tests use fresh isolated projects with synthetic data. Existing development volumes and photos are not reset.
 
-[Contributing](CONTRIBUTING.md) · [Executed release checks](docs/VALIDATION.md) · [Releases and the App Store](docs/RELEASING.md)
+[Contributing](CONTRIBUTING.md) · [Validation evidence](docs/VALIDATION.md) · [Publishing releases](docs/RELEASING.md) · [Local Docker setup](docs/LOCAL_TEST_SETUP.md) · [Hetzner notes](HETZNER.md)
 
-## Local photo-cloud test environment
+</details>
 
-This repository also includes the original Docker test stack with MariaDB, Redis, cron and Memories. Its setup and historical reports are available in [local setup](docs/LOCAL_TEST_SETUP.md), [stack test results](TEST_RESULTS.md) and [earlier app test results](APP_TEST_RESULTS.md). Credentials, fixtures, backups, archives and private signing keys are excluded from Git.
+## License
 
-Hetzner Storage Share requires a supported installation method and a compatible instance version. Private installation has not been confirmed. See the [Hetzner assessment](HETZNER.md).
-
-## License and contact
-
-[AGPL-3.0-or-later](LICENSE). Bundled libraries retain their [license notices](apps/folderdrop/THIRD_PARTY_NOTICES.md). Issues and questions: https://github.com/coreee7x/folderdrop/issues. Code and documentation were developed with Codex assistance. The maintainer remains responsible for personal review and public submissions.
+[AGPL-3.0-or-later](LICENSE). Bundled libraries retain their [license notices](apps/folderdrop/THIRD_PARTY_NOTICES.md). Code and documentation were developed with Codex assistance. The maintainer remains responsible for personal review and public submissions.

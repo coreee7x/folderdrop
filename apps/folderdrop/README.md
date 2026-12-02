@@ -2,7 +2,7 @@
 
 [Deutsche Anleitung](README.de.md)
 
-Published release **0.2.2**, supporting Nextcloud 34 and 35, is available in the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop). Validation used fresh Nextcloud 34.0.6 and 35.0.3 instances. FolderDrop extends the normal public-folder sharing dialog. The earlier separate upload-portal interface has been removed.
+FolderDrop supports Nextcloud 34 and 35 and is available in the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop). Validation used fresh Nextcloud 34.0.6 and 35.0.3 instances. FolderDrop extends the normal public-folder sharing dialog. The earlier separate upload-portal interface has been removed.
 
 ## Usage
 

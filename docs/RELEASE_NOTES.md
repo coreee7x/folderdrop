@@ -1,5 +1,5 @@
-FolderDrop 0.2.3 matches Nextcloud's native sharing controls. The folder-selection option now uses the native checkbox design, with a compact English/German tooltip and accessible description.
+FolderDrop 0.2.4 improves the app's public presentation with a clearer English/German description, real screenshots of native sharing and guest folder selection, and a redesigned repository overview.
 
-Enabling it immediately selects upload-only permissions. Custom permission controls are hidden and conflicting permission presets are grayed out until the option is disabled. CREATE remains required for uploading; turning the option off does not grant read access. Cancelling an unsaved change restores the saved mode.
+This is a metadata and documentation release. PHP, JavaScript, CSS, dependencies and upload permissions are identical to 0.2.3. Requires Nextcloud 34–35 and PHP 8.3+.
 
-Requires Nextcloud 34–35 and PHP 8.3+. Native passwords, expiration and revocation remain effective. Published on 2026-12-03 in the Nextcloud App Store for Nextcloud 34 and 35.
+Developed with Codex assistance. Screenshots use synthetic local demo data and show the actual product interface.
