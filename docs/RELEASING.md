@@ -2,7 +2,7 @@
 
 Version **0.2.2** was published on **2026-12-02** as a [GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.2) and in the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop), with stable releases for Nextcloud 34 and 35. The public download matches the locally tested signed archive. Installation on the user's Hetzner instance remains to be verified.
 
-The procedure below also describes future releases. Increment the app version and use a new version tag/archive for each release; the published 0.2.2 bytes and corresponding signatures are fixed.
+The source now prepares **0.2.3** with a native sharing checkbox and consistent upload-only controls. It has not been published. The contributor reports the existing 0.2.2 installation works on Hetzner. Increment the app version and use a new version tag/archive for each release; the published 0.2.2 bytes and corresponding signatures are fixed.
 
 Certificate request https://github.com/nextcloud/app-certificate-requests/pull/1528 was merged into upstream `master` on **2026-12-02**. Nextcloud issued the public certificate in [commit 2f1b21e](https://github.com/nextcloud/app-certificate-requests/commit/2f1b21e20adcae760f7be4e8dc22f974e6dffb7b). It matches the existing private key and app ID `folderdrop`. Review the evidence and remaining human checks in [VALIDATION.md](VALIDATION.md) before publication; certificate issuance does not constitute App Store acceptance.
 
@@ -39,7 +39,7 @@ node scripts/ci-app.mjs
 node scripts/package-app.mjs --key local/signing/folderdrop.key --certificate local/signing/folderdrop.crt
 ```
 
-The signed package is `dist/folderdrop-0.2.2.tar.gz`, with a SHA-256 file and a release manifest. Signing and signature validation run offline in disposable Nextcloud containers; native integrity checks must pass on both 34.0.6 and 35.0.3. The private key is passed through `php://stdin` and is never copied into the app or container filesystem. An unsigned package requires explicit `--unsigned`, has `-unsigned` in its filename, and is refused by the submission tool. To run the six packaging/signing regression tests, first generate an unsigned archive, then run `node --test scripts/test-release.mjs`; these tests use synthetic certificates only. Set `FOLDERDROP_NEXTCLOUD_VERSION` to select either tested version for unit/integration/regression tests; run the checks on both before publication.
+The signed package is `dist/folderdrop-0.2.3.tar.gz`, with a SHA-256 file and a release manifest. Signing and signature validation run offline in disposable Nextcloud containers; native integrity checks must pass on both 34.0.6 and 35.0.3. The private key is passed through `php://stdin` and is never copied into the app or container filesystem. An unsigned package requires explicit `--unsigned`, has `-unsigned` in its filename, and is refused by the submission tool. To run the six packaging/signing regression tests, first generate an unsigned archive, then run `node --test scripts/test-release.mjs`; these tests use synthetic certificates only. Set `FOLDERDROP_NEXTCLOUD_VERSION` to select either tested version for unit/integration/regression tests; run the checks on both before publication.
 
 For GitHub Actions, add the private key as secret `APP_SIGNING_KEY` and the issued public certificate as `APP_SIGNING_CERTIFICATE`. Create the reviewed version tag, then run **Prepare signed release draft** for that tag. It runs the tests and creates a draft GitHub release. It does not publish to the Nextcloud Store automatically.
 
@@ -48,7 +48,7 @@ For GitHub Actions, add the private key as secret `APP_SIGNING_KEY` and the issu
 Create/sign into an App Store account. Publish the reviewed GitHub release so its `.tar.gz` has a public HTTPS download URL. Use the Store's registration/release forms or prepare the exact payloads with:
 
 ```powershell
-node scripts/submit-app.mjs --key local/signing/folderdrop.key --certificate local/signing/folderdrop.crt --download https://github.com/coreee7x/folderdrop/releases/download/v0.2.2/folderdrop-0.2.2.tar.gz
+node scripts/submit-app.mjs --key local/signing/folderdrop.key --certificate local/signing/folderdrop.crt --download https://github.com/coreee7x/folderdrop/releases/download/v0.2.3/folderdrop-0.2.3.tar.gz
 ```
 
 The default is a dry-run producing `local/store-registration.json` and `local/store-release.json`. To submit via the API, supply the App Store API token securely as `NEXTCLOUD_APPSTORE_TOKEN` in the process environment and add `--submit`. Do not paste the token into Git or an issue. The tool verifies that the public download exactly matches the local signed bytes before uploading the certificate/signatures.

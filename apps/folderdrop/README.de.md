@@ -13,6 +13,8 @@ FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud. Gäste können ein
 
 Die Option setzt genau das Recht **Erstellen (4)**. Gäste sehen nur Ordnernamen innerhalb der Freigabe und laden in den geöffneten Ordner hoch. Der Startordner ist ebenfalls ein Upload-Ziel. Neue Unterordner erscheinen automatisch. Es entstehen keine zusätzlichen öffentlichen Links.
 
+Ab Version **0.2.3** verwendet die Option Nextclouds native Checkbox. Beim Anhaken wird sofort **Nur hochladen** gewählt. Die benutzerdefinierten Einzelrechte werden ausgeblendet und widersprüchliche Freigabearten ausgegraut. **Erstellen** bleibt für Uploads notwendig. Passwort und Ablaufdatum bleiben bedienbar. Beim Ausschalten werden die normalen Berechtigungsoptionen wieder verfügbar. Der Erklärungstext ist als Tooltip und barrierefreie Beschreibung hinterlegt. Dieses Update ist noch nicht im App Store veröffentlicht.
+
 Schalte die Option aus, bevor du andere native Berechtigungen auswählst. Das Ausschalten allein lässt den Link auf „Nur hochladen“ stehen. Das Löschen des normalen Links widerruft auch die Ordnerauswahl. Ohne aktivierte App bleibt die native Dateiablage mit Erstellen-Recht erhalten.
 
 ## Sprache

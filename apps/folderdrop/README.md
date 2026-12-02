@@ -13,7 +13,9 @@ Published release **0.2.2**, supporting Nextcloud 34 and 35, is available in the
 
 The option sets exactly **CREATE (4)**. Guests see the folder structure within the share, open subfolders and upload into the current folder. Existing files, previews, downloads and file counts are not displayed. The root folder is also an upload destination. New subfolders appear automatically.
 
-The checkbox appears with the advanced sharing settings, before **Custom permissions**. Nextcloud's four standard permission options remain native permissions. The app uses the sharing extension interface without patching core.
+In version **0.2.3**, the checkbox uses Nextcloud's native component and appears with the advanced sharing settings, before **Custom permissions**. Enabling it immediately selects **Upload only**, hides the custom permission checkbox and individual rights, and grays out conflicting permission presets. **CREATE** remains necessary for uploads. Password and expiration controls remain available. A tooltip and accessible description explain the mode.
+
+The app uses the sharing extension interface without patching core. For Nextcloud 34–35, a small DOM adapter selects the native radio input by its permission value and locks the relevant controls; it does not access private Vue instances. The server independently enforces CREATE-only permissions.
 
 Turn the checkbox off before selecting normal read/edit permissions. Turning it off leaves the link upload-only. Deleting the native link also revokes folder selection. Disabling the app leaves a normal native file drop.
 

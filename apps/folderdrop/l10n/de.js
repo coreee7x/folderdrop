@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 OC.L10N.register("folderdrop", {
   "Upload with folder selection": "Hochladen mit Ordnerauswahl",
-  "Sets the link to upload only when saved. Guests see folders and choose the upload destination. Existing files stay hidden. Turn this off before selecting other permissions.": "Stellt den Link beim Speichern auf „Nur hochladen“. Gäste sehen Ordner und wählen das Upload-Ziel. Vorhandene Dateien bleiben verborgen. Vor dem Auswählen anderer Berechtigungen ausschalten.",
+  "Guests choose an upload folder. Existing files stay hidden. Turn this off to change permissions.": "Gäste wählen einen Upload-Ordner. Vorhandene Dateien bleiben verborgen. Zum Ändern der Berechtigungen ausschalten.",
   "Save failed": "Speichern fehlgeschlagen",
   "Folder selection was not saved: {error}. Reopen the sharing settings and check the link.": "Die Ordnerauswahl wurde nicht gespeichert: {error}. Öffne die Freigabeeinstellungen erneut und prüfe den Link.",
   "Share unavailable.": "Freigabe nicht verfügbar.",

@@ -14,7 +14,7 @@ Supports public links created by the owner of the folder on Nextcloud 34 and 35.
   <description lang="de"><![CDATA[Ergänzt öffentliche Ordnerfreigaben um „Hochladen mit Ordnerauswahl“. Gäste sehen Ordnernamen und wählen das Upload-Ziel. Vorhandene Dateien, Vorschauen und Downloads bleiben verborgen. Native Passwörter, Ablaufdatum und Widerruf gelten weiterhin. Es ist kein externer Dienst erforderlich.
 
 Unterstützt öffentliche Links eigener Ordner unter Nextcloud 34 und 35. Weitergeteilte fremde Ordner, Team Folders, Upload-Chunks und wiederaufnehmbare Uploads werden nicht unterstützt.]]></description>
-  <version>0.2.2</version>
+  <version>0.2.3</version>
   <licence>AGPL-3.0-or-later</licence>
   <author homepage="https://github.com/coreee7x">coreee7x</author>
   <namespace>FolderDrop</namespace>

@@ -20,6 +20,7 @@ class ShareListener implements IEventListener {
     public function handle(Event $event): void {
         if ($event instanceof LoadAdditionalScriptsEvent) {
             Util::addInitScript('folderdrop', 'sharing');
+            Util::addStyle('folderdrop', 'sharing');
         }
         if ($event instanceof BeforeShareCreatedEvent && ShareMode::enabled($event->getShare())) {
             if (!ShareMode::supported($event->getShare())) {

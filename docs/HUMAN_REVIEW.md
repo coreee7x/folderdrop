@@ -4,7 +4,7 @@ Nextcloud's [AI Contribution Policy](https://github.com/nextcloud/.github/blob/m
 
 Status on **2026-12-02**: the contributor reported completing all personal live tests. The steps below remain as the repeatable procedure; personal source/dependency/license review has not been separately confirmed.
 
-That report applies to the earlier 0.2.1/Nextcloud 35 build. Version 0.2.2 adds a password-API compatibility change and Nextcloud 34 support; personally repeat the supported sharing/password/upload flows on 34.0.6 before public distribution. A synthetic 34.0.6 review instance is prepared in `local/review-context.json`.
+The contributor subsequently reported that the published 0.2.2 app works on the Hetzner instance. The prepared **0.2.3** update changes the sharing UI and adds a native component dependency. Personally review these changes and repeat enable/disable, conflicting permissions, Cancel/reopen, saving and password/upload flows before publishing this update. Synthetic review contexts for 34.0.6 and 35.0.3 are retained under ignored `local/`.
 
 ## Review the source
 

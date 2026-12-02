@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 — 2026-12-03 (prepared update)
+
+- Match native sharing options using Nextcloud's checkbox component, with a compact English/German tooltip and accessible description.
+- Immediately select native upload-only permissions when folder selection is enabled. Hide custom permission controls and gray out conflicting permission presets until it is disabled.
+- Restore normal permission controls when the option is disabled or the editor closes, without adding read access.
+- Include the component stylesheet, locked Vue dependencies, corresponding source and bundled license notices.
+
 ## 0.2.2 — 2026-12-02
 
 - Support Nextcloud 34 and 35, with integration coverage for 34.0.6 and 35.0.3.

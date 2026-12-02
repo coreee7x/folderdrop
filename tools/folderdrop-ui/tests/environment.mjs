@@ -12,7 +12,7 @@ const mocks = {
   '@nextcloud/router': 'export const generateOcsUrl = (path, params) => "/ocs/v2.php" + path.replace("{id}", params.id); export const generateFilePath = (app, type, file) => "/apps/" + app + "/" + type + "/" + file',
   '@nextcloud/dialogs/toast': 'export const showError = message => window.errors.push(message)',
 }
-const options = { absWorkingDir: directory, bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022' }
+const options = { absWorkingDir: directory, bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022', outfile: 'test.js', define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' } }
 const sharing = await build({ ...options, entryPoints: ['sharing.js'], plugins: [{ name: 'native-boundaries', setup(builder) {
   builder.onResolve({ filter: /^@nextcloud\/(?:sharing\/ui|router|dialogs\/toast)$/ }, args => ({ path: args.path, namespace: 'test-boundary' }))
   builder.onLoad({ filter: /.*/, namespace: 'test-boundary' }, args => ({ contents: mocks[args.path], loader: 'js' }))
@@ -40,7 +40,10 @@ function environment(language, body) {
 export function sharingEnvironment(language = 'en', fetch = async () => ({ ok: true, json: async () => ({ ocs: { meta: { statuscode: 200 }, data: { enabled: true, permissions: 4 } } }) })) {
   const dom = environment(language, '')
   dom.window.fetch = fetch
-  dom.window.eval(sharing.outputFiles[0].text)
+  const style = dom.window.document.createElement('style')
+  style.textContent = sharing.outputFiles.find(file => file.path.endsWith('.css')).text
+  dom.window.document.head.append(style)
+  dom.window.eval(sharing.outputFiles.find(file => file.path.endsWith('.js')).text)
   const element = dom.window.document.createElement('oca_folderdrop-sharing-action')
   return { dom, window: dom.window, element }
 }

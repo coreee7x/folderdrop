@@ -20,7 +20,7 @@ test('release artifact has one app root and contains no development files or cre
   const paths = execFileSync('tar', ['-tzf', archive], {encoding:'utf8'}).trim().split(/\r?\n/);
   assert(paths.every(path => path.startsWith('folderdrop/')));
   assert(paths.every(path => !/(?:node_modules|\/src\/|\/tests\/|\.env|\.key$|\.pem$|\.sql$)/.test(path)));
-  for(const name of ['appinfo/info.xml','js/sharing.js','lib/Controller/PublicController.php','THIRD_PARTY_NOTICES.md','l10n/de.js','l10n/de.json','README.de.md','SECURITY.md']) assert(paths.includes('folderdrop/'+name));
+  for(const name of ['appinfo/info.xml','js/sharing.js','css/sharing.css','lib/Controller/PublicController.php','THIRD_PARTY_NOTICES.md','l10n/de.js','l10n/de.json','README.de.md','SECURITY.md']) assert(paths.includes('folderdrop/'+name));
 });
 test('archive SHA256 matches the release manifest', () => {
   assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'), manifest.sha256);

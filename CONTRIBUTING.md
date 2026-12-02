@@ -26,6 +26,8 @@ Use the public OCP interfaces and documented Files sharing UI/event hooks. The m
 
 Use English source strings and Nextcloud's translation helpers. Maintain `apps/folderdrop/l10n/de.json`; the frontend build generates its JavaScript catalog. Translation tests require complete German coverage and unchanged placeholders. Do not edit generated `js/sharing.js` or `src/sharing.js` directly.
 
+The sharing widget uses `@nextcloud/vue` and Vue, including their component CSS. Edit `tools/folderdrop-ui/sharing.css`; the build mirrors source and generates the runtime stylesheet and license notices. The permission adapter depends on the native editor's DOM on Nextcloud 34–35, so verify enable/disable, conflicting rights, cancel/reopen and saving in a real supported instance after changes. Production builds omit `data-cy` selectors; tests must not depend on them to find native permission presets.
+
 The PHP runner downloads a pinned official PHPUnit PHAR and verifies its recorded SHA-256 before execution. Unit tests use the real interfaces from the official Nextcloud image without network access. The populated-upgrade fixture runs only in the isolated CI stack; tests are excluded from release archives.
 
 Set `FOLDERDROP_NEXTCLOUD_VERSION` to `34.0.6` or `35.0.3` before running the PHP and integration commands. The default is `35.0.3`; other values are rejected. Integration results and PHPUnit reports have separate versioned filenames. The development stack is never downgraded by selecting a test version.

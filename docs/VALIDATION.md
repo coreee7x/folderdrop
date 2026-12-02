@@ -1,49 +1,38 @@
-# Release validation — FolderDrop 0.2.2
+# Release validation — FolderDrop 0.2.3
 
-Validated on **2026-12-02** for Nextcloud **34–35**, specifically **34.0.6** (the user's reported Hetzner version) and **35.0.3**. The official images ran PHP **8.5.13**, which the user also confirmed for their Hetzner instance. The app still requires PHP 8.3+. Local compatibility with the reported server/runtime combination and public GitHub/Store publication are verified. Installation on Hetzner's managed service remains unverified.
+Validated on **2026-12-02–03** for Nextcloud **34.0.6** and **35.0.3**, PHP **8.5.13**. Version 0.2.3 is a prepared update, not a published Store release. The contributor reports that the published 0.2.2 app now works on their Hetzner instance. The immutable public 0.2.2 artifact and its earlier evidence are recorded in [VALIDATION_0.2.2.md](VALIDATION_0.2.2.md).
 
-## Compatibility change
+## Change and boundaries
 
-Nextcloud 34 lacks `IShare::isPasswordProtected()`, which the previous build called. The public controller now uses `getPassword()`, available on both versions, with the same null/empty-password semantics used by Nextcloud 35. Native `PublicShareController` continues to validate the current password hash against the authenticated session. There is no custom guest-authentication mechanism.
+The advanced sharing option uses the actual `NcCheckboxRadioSwitch` component, its stylesheet and Vue. The visible help paragraph is replaced by a translated tooltip and accessible input description. Enabling folder selection immediately selects the native CREATE-only radio option, hides the custom-permission toggle and rights, and makes conflicting permission presets inert and gray. Disabling restores the controls without adding READ. Unsaved attribute changes are restored on Cancel/unmount; a successful native save keeps its new state.
 
-The runtime uses the existing public sharing hooks in Nextcloud 34. The schema unit test now handles the server's different table adapter without changing runtime migration behavior. A shared, allowlisted test-version selector controls isolated images; tests cannot downgrade the development instance. Both versions run in the GitHub CI matrix and signed-release workflow. Integration startup asserts the actual installed version, and reports are stored separately per version.
+The supported-version DOM adapter locates the native quick-permission radio by value 4. Production Nextcloud builds omit test selectors, so regression fixtures omit them too. It uses native input events and a bounded editor observer, without private Vue instances or core patches. The server-side ownership, password/session, CREATE-only and public DAV guards remain unchanged; visual locking is not an access-control boundary.
 
-The release is incremented to **0.2.2** because its compatibility metadata and signed bytes differ from the previously prepared 35-only 0.2.1 archive. The issued certificate and private key remain the same.
-
-## Checks executed
+## Executed checks
 
 | Check | Nextcloud 34.0.6 | Nextcloud 35.0.3 |
 | --- | --- | --- |
-| PHP unit tests against actual framework interfaces | **55 passed; 106 assertions** | **55 passed; 106 assertions** |
-| Fresh-install HTTP/integration checks | **27 passed** | **27 passed** |
-| Archive and synthetic certificate regression tests | **6 passed** | **6 passed** |
-| Native integrity check of the signed 0.2.2 archive | **Passed** | **Passed** |
+| PHP unit tests against real framework interfaces | 55 passed; 106 assertions | 55 passed; 106 assertions |
+| Fresh HTTP/integration checks | 27 passed | 27 passed |
+| Archive and synthetic certificate regression tests | 6 passed | 6 passed |
+| Native integrity check of signed 0.2.3 archive | Passed | Passed |
 
-The **16 frontend tests** also passed, including English/German localization, safe rendering of folder/file names, upload paths and collisions, stale responses and reused editor state. The locked frontend dependency tree is unchanged from the [0.2.1 review](VALIDATION_0.2.1.md).
+**22 frontend tests passed**, covering real native-component rendering, English/German text, native upload-only selection, conflicting rights, cleanup/share switching, Cancel restoration and successful disabling, plus the existing public picker/upload cases. Metadata, readable JS/CSS mirrors, package contents, schema/PHP syntax and staged-secret checks passed.
 
-Integration projects `folderdrop-ci-1796211114265` (34.0.6) and `folderdrop-ci-1796211114694` (35.0.3) used fresh volumes and synthetic fixtures. Checks covered CREATE-only permissions, same native link, English/German pages and errors, folder filtering, Unicode/traversal, correct upload contents, denied DAV/download/preview access, collisions, ownership/authorization, native password changes and session revocation, expiry/deletion, populated legacy upgrades and app disable/re-enable fallback. The first 34 run exposed the missing password API; only the corrected fresh runs are counted above.
+Agent-operated browser checks on 34.0.6 and 35.0.3 confirmed native appearance, clearing selected read/edit/delete rights on enable, hidden custom controls, gray conflicting presets, restoration on disable, and successful native saving. The final 35 build additionally passed Cancel/reopen and saved off/on flows; the same public URL changed to native File drop and back to the folder picker. Password and expiry controls stayed available. Actual upload bytes, denied downloads/previews, password/session changes and expiry/revocation remain covered by integration checks.
 
-The 34.0.6 synthetic review instance was retained; its URLs, version and local environment reference are in ignored `local/review-context.json`. The 35.0.3 containers/network were stopped. Development data was not used, and no Docker volumes were deleted.
+Synthetic integration projects were `folderdrop-ci-1796251390821` (34) and `folderdrop-ci-1796252078894` (35). Review contexts remain in ignored `local/`. No development photo archive or existing Docker volumes were removed.
 
-Agent-operated browser verification on 34.0.6 observed the English picker, navigation into `2026/SummerCamp` with the existing file hidden, and the native password gate followed by the German picker. In the native sharing editor, the checked extension persisted after saving. Turning it off and saving produced the native File drop page; turning it on and saving restored folder selection at the same URL. No browser file-chooser upload was repeated; actual upload bytes are verified by HTTP integration tests.
+## Dependencies and licenses
 
-## Signed package
+`@nextcloud/vue` 9.14.0 and Vue 3.5.44 are pinned in the lockfile. The component adds six bundled Vue packages to the existing ten; generated notices identify all 16 actual bundled packages and preserve full license texts. The npm component package omits its LICENSE file, so the build uses a version-specific verbatim copy from the official tagged upstream AGPL source, documented under `tools/folderdrop-ui/licenses/`. Original component CSS copyright/SPDX headers are retained. The official npm production audit reported **0 vulnerabilities**. This audit is an automated advisory check, not a human code/license certification.
 
-Artifact: `dist/folderdrop-0.2.2.tar.gz`. SHA-256: `03ebc3aad8bf24a7272cad5b8f759ed43e721f63d1abdd29b7faf1a4643a5f16`.
+## Prepared signed package
 
-Nextcloud issued the certificate in [commit 2f1b21e](https://github.com/nextcloud/app-certificate-requests/commit/2f1b21e20adcae760f7be4e8dc22f974e6dffb7b), following merged [request #1528](https://github.com/nextcloud/app-certificate-requests/pull/1528). Signing runs offline with the private key on stdin. The staged archive must pass native integrity checking on **both** supported test versions. Runtime allowlisting excludes private keys, credentials, fixtures, tests, build dependencies and development source.
+`dist/folderdrop-0.2.3.tar.gz`, **200,399 bytes**.
 
-The contributor completed publication on **2026-12-02**. The [GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.2) is public and the [Store listing](https://apps.nextcloud.com/apps/folderdrop) shows stable version 0.2.2 for Nextcloud 34 and 35. Both Store release links point to the signed GitHub asset. An independent public HTTP download returned 155,317 bytes with SHA-256 `03ebc3aad8bf24a7272cad5b8f759ed43e721f63d1abdd29b7faf1a4643a5f16`, exactly matching the tested local artifact. The published package and signatures were not rebuilt or changed during this documentation update.
+SHA-256: `8341743a804787ace1f7549c7fbc84217886a2c1c98dfd3704896831b360aaa1`.
 
-## Human review and publication
+The existing issued certificate signs the staged runtime offline, with the private key only on stdin. Both native integrity checkers accepted the package. Local Store payloads were prepared in dry-run mode only. No 0.2.3 GitHub release or Store release was published.
 
-The contributor previously reported personally testing 0.2.1 on Nextcloud 35. That report does not certify the new 34 compatibility change. Personally review the password change, source, dependencies and licensing, then test the supported flows on 34.0.6 as described in [HUMAN_REVIEW.md](HUMAN_REVIEW.md). Agent-operated tests do not replace the human obligations in the [Nextcloud AI Contribution Policy](https://github.com/nextcloud/.github/blob/master/AI_POLICY.md).
-
-Public GitHub and Store publication are complete. Verify installation and supported flows on the actual Hetzner instance next. The [Hetzner assessment](../HETZNER.md) distinguishes provider installation from the completed local compatibility and publication checks. See [RELEASING.md](RELEASING.md) for future release handling.
-
-## References
-
-- [Nextcloud 34.0.6 public share controller](https://github.com/nextcloud/server/blob/v34.0.6/lib/public/AppFramework/PublicShareController.php)
-- [Nextcloud 34.0.6 native sharing editor](https://github.com/nextcloud/server/blob/v34.0.6/apps/files_sharing/src/views/SharingDetailsTab.vue)
-- [Nextcloud app publishing requirements](https://docs.nextcloud.com/server/latest/developer_manual/app_publishing_maintenance/publishing.html)
-- [Earlier source, dependency, license and AI-policy review](VALIDATION_0.2.1.md)
+Before publication, personally review and test this update as described in [HUMAN_REVIEW.md](HUMAN_REVIEW.md). The contributor's earlier successful live tests do not certify new UI/dependency changes. AI assistance is disclosed; no human DCO sign-off is generated by the agent.

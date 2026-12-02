@@ -1,0 +1,18 @@
+/* SPDX-FileCopyrightText: 2026 Finn Beck
+ * SPDX-License-Identifier: AGPL-3.0-or-later */
+oca_folderdrop-sharing-action {
+  display: contents;
+}
+
+[data-folderdrop-permission-locked] {
+  pointer-events: none;
+}
+
+[data-folderdrop-permission-locked]:not(.checkbox-radio-switch--disabled) {
+  opacity: .5;
+}
+
+[data-folderdrop-upload-only] [data-folderdrop-custom-permissions],
+[data-folderdrop-upload-only] .custom-permissions-group {
+  display: none !important;
+}
