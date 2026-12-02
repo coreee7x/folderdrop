@@ -4,7 +4,7 @@ Nextcloud's [AI Contribution Policy](https://github.com/nextcloud/.github/blob/m
 
 Status on **2026-12-02**: the contributor reported completing all personal live tests. The steps below remain as the repeatable procedure; personal source/dependency/license review has not been separately confirmed.
 
-The contributor subsequently reported that the published 0.2.2 app works on the Hetzner instance. The prepared **0.2.3** update changes the sharing UI and adds a native component dependency. Personally review these changes and repeat enable/disable, conflicting permissions, Cancel/reopen, saving and password/upload flows before publishing this update. Synthetic review contexts for 34.0.6 and 35.0.3 are retained under ignored `local/`.
+The contributor subsequently reported that the published 0.2.2 app works on the Hetzner instance. On **2026-12-03**, the contributor reviewed the new test interface and explicitly requested publication of **0.2.3**, which is now published. This records visual review and publication authorization; it does not assert an unreported personal source/dependency/license certification. For future updates, repeat enable/disable, conflicting permissions, Cancel/reopen, saving and password/upload flows alongside source review. Synthetic review contexts for 34.0.6 and 35.0.3 are retained under ignored `local/`.
 
 ## Review the source
 

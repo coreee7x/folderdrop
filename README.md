@@ -15,9 +15,9 @@ FolderDrop adds **Upload with folder selection** to Nextcloud's native sharing d
 
 ## Requirements and status
 
-Published version **0.2.2**, Nextcloud **34–35**, PHP **8.3+**. Install from the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop) or download the [signed GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.2). English is the source language; German interface translations follow Nextcloud's language settings. A [German user guide](apps/folderdrop/README.de.md) is included.
+Published version **0.2.3**, Nextcloud **34–35**, PHP **8.3+**. Install from the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop) or download the [signed GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.3). English is the source language; German interface translations follow Nextcloud's language settings. A [German user guide](apps/folderdrop/README.de.md) is included.
 
-The source prepares **0.2.3**, with a native checkbox and consistent permission controls. This update has not yet been published in the Store.
+Version **0.2.3** was published on **2026-12-03**, with a native checkbox and consistent permission controls. Existing installations can update through Nextcloud's Apps page once their cached Store catalog refreshes.
 
 Public links to folders owned by the contributor are supported. Team Folders and reshares of another user's folders are not supported. Uploads do not use chunking or resume. Wait for successful saving before distributing a link.
 
