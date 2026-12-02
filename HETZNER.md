@@ -2,7 +2,7 @@
 
 Documentation snapshot: **2026-12-01**. Only public documentation was reviewed; no Hetzner account was used, contract accepted or support ticket sent.
 
-Compatibility update **2026-12-02**: the user reports Nextcloud **34.0.6** on their Hetzner instance. FolderDrop **0.2.2** now declares Nextcloud 34–35 and passes isolated local tests on 34.0.6 and 35.0.3. This verifies server-version compatibility, not installation on Hetzner's managed service.
+Compatibility update **2026-12-02**: the user reports Nextcloud **34.0.6** with **PHP 8.5.13** on their Hetzner instance. FolderDrop **0.2.2** now declares Nextcloud 34–35 and passes isolated local tests on 34.0.6 and 35.0.3, both using PHP 8.5.13. This verifies the reported server/runtime combination, not installation on Hetzner's managed service.
 
 ## Result
 
@@ -16,7 +16,7 @@ Compatibility update **2026-12-02**: the user reports Nextcloud **34.0.6** on th
 | Arbitrary administration commands? | Only Hetzner's provided OCC selection; support can assess other commands |
 | Support installation of private packages? | Not answered by the reviewed official documentation; obtain explicit confirmation |
 | FolderDrop available in the Store? | No; Nextcloud issued the signing certificate on 2026-12-02, but publication is pending |
-| Actual Hetzner instance compatible? | Reported server version 34.0.6 is covered by FolderDrop 0.2.2; provider installation and its PHP version remain unverified (PHP 8.3+ required) |
+| Actual Hetzner instance compatible? | The reported Nextcloud 34.0.6 / PHP 8.5.13 combination is covered by FolderDrop 0.2.2; installation on the managed service remains unverified |
 
 ## Possible routes
 

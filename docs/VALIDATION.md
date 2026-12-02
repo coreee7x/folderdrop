@@ -1,6 +1,6 @@
 # Release validation — FolderDrop 0.2.2
 
-Validated on **2026-12-02** for Nextcloud **34–35**, specifically **34.0.6** (the user's reported Hetzner version) and **35.0.3**. The official images ran PHP 8.5.13. The app still requires PHP 8.3+. Local server-version compatibility is verified; installation on Hetzner's managed service and App Store publication remain unverified.
+Validated on **2026-12-02** for Nextcloud **34–35**, specifically **34.0.6** (the user's reported Hetzner version) and **35.0.3**. The official images ran PHP **8.5.13**, which the user also confirmed for their Hetzner instance. The app still requires PHP 8.3+. Local compatibility with the reported server/runtime combination is verified; installation on Hetzner's managed service and App Store publication remain unverified.
 
 ## Compatibility change
 
