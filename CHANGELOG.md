@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.2.1 — Unreleased
+## 0.2.2 — Unreleased
+
+- Support Nextcloud 34 and 35, with integration coverage for 34.0.6 and 35.0.3.
+- Use the public password-hash API available on both versions while retaining native password-bound session validation.
+- Run CI and release validation against both server versions and check signed archives with both native integrity checkers.
+
+## 0.2.1 — 2026-12-02 (prepared package)
 
 - Prepare the first public release: English store metadata, SPDX license, maintainer and documentation links.
 - Use English source strings, documentation and tool messages, with German Nextcloud translations, Store metadata and a German user guide.

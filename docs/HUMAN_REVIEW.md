@@ -4,6 +4,8 @@ Nextcloud's [AI Contribution Policy](https://github.com/nextcloud/.github/blob/m
 
 Status on **2026-12-02**: the contributor reported completing all personal live tests. The steps below remain as the repeatable procedure; personal source/dependency/license review has not been separately confirmed.
 
+That report applies to the earlier 0.2.1/Nextcloud 35 build. Version 0.2.2 adds a password-API compatibility change and Nextcloud 34 support; personally repeat the supported sharing/password/upload flows on 34.0.6 before public distribution. A synthetic 34.0.6 review instance is prepared in `local/review-context.json`.
+
 ## Review the source
 
 Review the PHP under `apps/folderdrop/lib`, its template, `apps/folderdrop/js/public.js` and readable sharing source `tools/folderdrop-ui/sharing.js`. Verify CREATE-only permissions, ownership, password/session handling, folder filtering, native permission-update guards and migration scope. Check locked dependency identities, provenance and licenses, bundled notices and the AGPL source/license notices. Read the policy yourself before certifying compliance. Any DCO sign-off must be added personally by the human, never by the agent.
@@ -11,6 +13,8 @@ Review the PHP under `apps/folderdrop/lib`, its template, `apps/folderdrop/js/pu
 ## Test on the isolated instance
 
 Run `node scripts/ci-app.mjs --review` to create a fresh synthetic instance and retain it after all integration checks pass. The local URLs and fixture context are in ignored `local/review-context.json`. The randomly generated test account password is in its referenced local environment file; it is not your development account. Review links expire after two days. Do not copy tokens or passwords into public issues.
+
+For Nextcloud 34, set `$env:FOLDERDROP_NEXTCLOUD_VERSION='34.0.6'` in PowerShell before this command. The default is 35.0.3. The context records the actual server version.
 
 1. In Files, open the synthetic review folder's native link editor. Under Advanced settings, confirm **Upload with folder selection** appears in English and **Hochladen mit Ordnerauswahl** appears in German. Save, reopen and confirm the choice persists.
 2. Open the public link as a guest. Navigate into `2026/SummerCamp`; verify `private-existing.txt` is hidden. Select ignored `local/review-upload.txt`, upload it, and verify its name and exact content from the owner's Files view. Repeat in German using another file name. Uploading the same name must preserve the existing file.

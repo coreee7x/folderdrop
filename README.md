@@ -14,7 +14,7 @@ FolderDrop adds **Upload with folder selection** to Nextcloud's native sharing d
 
 ## Requirements and status
 
-Prepared version **0.2.1**, Nextcloud **35**, PHP **8.3+**. English is the source language; German interface translations follow Nextcloud's language settings. A [German user guide](apps/folderdrop/README.de.md) is included. Nextcloud issued the signing certificate on 2026-12-02. Publication is pending; this version is not yet available in the App Store.
+Prepared version **0.2.2**, Nextcloud **34–35**, PHP **8.3+**. English is the source language; German interface translations follow Nextcloud's language settings. A [German user guide](apps/folderdrop/README.de.md) is included. Nextcloud issued the signing certificate on 2026-12-02. Publication is pending; this version is not yet available in the App Store.
 
 Public links to folders owned by the contributor are supported. Team Folders and reshares of another user's folders are not supported. Uploads do not use chunking or resume. Wait for successful saving before distributing a link.
 
@@ -38,7 +38,7 @@ node scripts/ci-app.mjs
 node scripts/package-app.mjs --unsigned
 ```
 
-Development and tests require Node.js 22+ and Docker Compose. The Nextcloud server does not need a Node.js process. Integration tests create a separate fresh instance with synthetic fixtures and do not use the development photo archive. Test containers are stopped afterwards; volumes remain available for inspection.
+Development and tests require Node.js 22+ and Docker Compose. The Nextcloud server does not need a Node.js process. CI tests both Nextcloud 34.0.6 and 35.0.3. Set `FOLDERDROP_NEXTCLOUD_VERSION=34.0.6` to select the older server for local PHP/integration tests; the default is 35.0.3. Integration tests create a separate fresh instance with synthetic fixtures and do not use the development photo archive. Test containers are stopped afterwards; volumes remain available for inspection.
 
 [Contributing](CONTRIBUTING.md) · [Executed release checks](docs/VALIDATION.md) · [Releases and the App Store](docs/RELEASING.md)
 

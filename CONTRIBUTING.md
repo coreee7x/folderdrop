@@ -1,6 +1,6 @@
 # Contributing to FolderDrop
 
-FolderDrop adds folder selection to native CREATE-only public links on Nextcloud 35. The repository also contains a local Docker test stack. App code is in `apps/folderdrop`; frontend build sources and locked dependencies are in `tools/folderdrop-ui`.
+FolderDrop adds folder selection to native CREATE-only public links on Nextcloud 34 and 35. The repository also contains a local Docker test stack. App code is in `apps/folderdrop`; frontend build sources and locked dependencies are in `tools/folderdrop-ui`.
 
 ## Build and validate
 
@@ -22,11 +22,13 @@ Report ordinary bugs through https://github.com/coreee7x/folderdrop/issues. See 
 
 ## Compatibility and security
 
-Use the public OCP interfaces and documented Files sharing UI/event hooks. The middleware guards the documented public OCS share-update endpoint and must not reference private controllers. Compatibility is deliberately limited to the tested Nextcloud 35 release; verify it before extending the range. Folder selection must never add READ, UPDATE, DELETE or SHARE permissions. All transfers go through native Public DAV. Preserve password, expiry and revocation behavior.
+Use the public OCP interfaces and documented Files sharing UI/event hooks. The middleware guards the documented public OCS share-update endpoint and must not reference private controllers. CI covers Nextcloud 34.0.6 and 35.0.3; verify compatibility before extending the declared 34–35 range. Folder selection must never add READ, UPDATE, DELETE or SHARE permissions. All transfers go through native Public DAV. Preserve password, expiry and revocation behavior.
 
 Use English source strings and Nextcloud's translation helpers. Maintain `apps/folderdrop/l10n/de.json`; the frontend build generates its JavaScript catalog. Translation tests require complete German coverage and unchanged placeholders. Do not edit generated `js/sharing.js` or `src/sharing.js` directly.
 
 The PHP runner downloads a pinned official PHPUnit PHAR and verifies its recorded SHA-256 before execution. Unit tests use the real interfaces from the official Nextcloud image without network access. The populated-upgrade fixture runs only in the isolated CI stack; tests are excluded from release archives.
+
+Set `FOLDERDROP_NEXTCLOUD_VERSION` to `34.0.6` or `35.0.3` before running the PHP and integration commands. The default is `35.0.3`; other values are rejected. Integration results and PHPUnit reports have separate versioned filenames. The development stack is never downgraded by selecting a test version.
 
 Runtime changes need appropriate automated tests and a live Nextcloud check, including the anonymous public-link view. Contributor review and testing remain required before submission to Nextcloud.
 

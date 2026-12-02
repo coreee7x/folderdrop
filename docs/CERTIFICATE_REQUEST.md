@@ -8,7 +8,7 @@
 
 App repository: https://github.com/coreee7x/folderdrop
 
-FolderDrop adds folder selection to CREATE-only native public folder links. Guests select an existing subfolder and upload through Public DAV without reading existing files. It targets Nextcloud 35 and uses native password authentication, expiry and revocation. No external service is required.
+FolderDrop adds folder selection to CREATE-only native public folder links. Guests select an existing subfolder and upload through Public DAV without reading existing files. It targets Nextcloud 34–35 and uses native password authentication, expiry and revocation. No external service is required.
 
 Certificate request to add: `folderdrop/folderdrop.csr`, using the contents of `local/signing/folderdrop.csr` in the development checkout. Do not submit the private key.
 

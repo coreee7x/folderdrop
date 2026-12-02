@@ -2,6 +2,8 @@
 
 Documentation snapshot: **2026-12-01**. Only public documentation was reviewed; no Hetzner account was used, contract accepted or support ticket sent.
 
+Compatibility update **2026-12-02**: the user reports Nextcloud **34.0.6** on their Hetzner instance. FolderDrop **0.2.2** now declares Nextcloud 34–35 and passes isolated local tests on 34.0.6 and 35.0.3. This verifies server-version compatibility, not installation on Hetzner's managed service.
+
 ## Result
 
 **Storage Share explicitly supports apps from the Nextcloud App Store. Installation of this unpublished private app has not been confirmed.** FolderDrop is a conventional Nextcloud PHP app, but that alone does not establish that Hetzner will install a local archive.
@@ -14,7 +16,7 @@ Documentation snapshot: **2026-12-01**. Only public documentation was reviewed; 
 | Arbitrary administration commands? | Only Hetzner's provided OCC selection; support can assess other commands |
 | Support installation of private packages? | Not answered by the reviewed official documentation; obtain explicit confirmation |
 | FolderDrop available in the Store? | No; Nextcloud issued the signing certificate on 2026-12-02, but publication is pending |
-| Actual Hetzner instance compatible? | Unverified; FolderDrop declares only Nextcloud 35 and PHP 8.3+ |
+| Actual Hetzner instance compatible? | Reported server version 34.0.6 is covered by FolderDrop 0.2.2; provider installation and its PHP version remain unverified (PHP 8.3+ required) |
 
 ## Possible routes
 
@@ -26,7 +28,7 @@ FolderDrop itself needs no extra system packages, shell commands, Docker service
 
 ## Prepared support inquiry
 
-> We would like to run a conventional custom PHP app for Nextcloud on Storage Share. It adds “Upload with folder selection” to advanced public-folder sharing settings. The same native link retains CREATE-only permissions; a custom template shows subfolders and uploads through Nextcloud Public DAV. Native passwords, expiration and revocation remain effective. No additional persistent table, system packages, shell access, external service or cron daemon is required. The prototype declares Nextcloud 35 and PHP 8.3+ and has been tested locally on Nextcloud 35.0.3.
+> We would like to run a conventional custom PHP app for Nextcloud on Storage Share. It adds “Upload with folder selection” to advanced public-folder sharing settings. The same native link retains CREATE-only permissions; a custom template shows subfolders and uploads through Nextcloud Public DAV. Native passwords, expiration and revocation remain effective. No additional persistent table, system packages, shell access, external service or cron daemon is required. FolderDrop 0.2.2 declares Nextcloud 34–35 and PHP 8.3+ and has been tested locally on Nextcloud 34.0.6 and 35.0.3.
 >
 > Can you review and install such a private app that is not yet published in the App Store? What package/signature requirements, reviews, costs and update rules apply? Would it survive automatic Nextcloud updates, and which server/PHP versions would our instance use? If private installation is unavailable, can it be installed after normal App Store publication when compatible with the instance?
 

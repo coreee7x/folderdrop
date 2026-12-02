@@ -2,7 +2,7 @@
 
 [English documentation](README.md)
 
-FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud. Gäste können einen vorhandenen Unterordner auswählen und Dateien hochladen. Vorhandene Dateien, Vorschauen und Downloads bleiben verborgen. Unterstützt werden Nextcloud 35 und PHP ab 8.3.
+FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud. Gäste können einen vorhandenen Unterordner auswählen und Dateien hochladen. Vorhandene Dateien, Vorschauen und Downloads bleiben verborgen. Version 0.2.2 unterstützt Nextcloud 34–35 und PHP ab 8.3; geprüft werden insbesondere Nextcloud 34.0.6 und 35.0.3.
 
 ## Bedienung
 

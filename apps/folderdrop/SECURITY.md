@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The initial public release targets Nextcloud 35 and PHP 8.3 or later. A declared version range is not a promise of compatibility with an untested server release. See CHANGELOG.md for app changes.
+Version 0.2.2 targets Nextcloud 34–35 and PHP 8.3 or later, with test coverage for Nextcloud 34.0.6 and 35.0.3. A declared version range is not a promise of compatibility with an untested server release. See CHANGELOG.md for app changes.
 
 ## Reporting a vulnerability
 
