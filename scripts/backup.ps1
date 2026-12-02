@@ -1,9 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Finn Beck
+# SPDX-License-Identifier: AGPL-3.0-or-later
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 function Invoke-DockerChecked {
     param([string[]]$DockerArguments)
     & docker @DockerArguments
-    if ($LASTEXITCODE -ne 0) { throw 'Docker-Schritt der Sicherung fehlgeschlagen.' }
+    if ($LASTEXITCODE -ne 0) { throw 'A Docker backup step failed.' }
 }
 $destination = Join-Path $PWD ('backups/' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Path $destination -ErrorAction Stop | Out-Null
@@ -19,14 +21,14 @@ try {
     Get-ChildItem -LiteralPath $destination -File | Get-FileHash -Algorithm SHA256 |
         Select-Object @{Name='File';Expression={Split-Path $_.Path -Leaf}},Hash |
         ConvertTo-Json | Set-Content -LiteralPath (Join-Path $destination 'checksums.json') -Encoding utf8
-    Write-Output "Sicherung erstellt: $destination"
+    Write-Output "Backup created: $destination"
 } finally {
     if ($maintenance) {
-        # start statt up: app ist im gesicherten Wartungsmodus absichtlich unhealthy.
+        # Use start: the backed-up maintenance state intentionally makes the app unhealthy.
         & docker compose start app
         if ($LASTEXITCODE -eq 0) {
             & docker compose exec -T -u www-data app php occ maintenance:mode --off
-            if ($LASTEXITCODE -ne 0) { Write-Warning 'Wartungsmodus bitte manuell deaktivieren.' }
+            if ($LASTEXITCODE -ne 0) { Write-Warning 'Disable maintenance mode manually.' }
         }
         & docker compose start cron
     }

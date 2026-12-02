@@ -8,7 +8,7 @@ The server requires no extra database, Node.js runtime, cron process or external
 
 Only the folder's owner can enable the mode on a public link. Enabling sets exactly CREATE (4). The picker offers descendant folders owned by the same user. Passwords, expiration dates and revocation use native Nextcloud authentication and share management. The local test instance enforces at least 10 characters and rejects common passwords; a different server can enforce a different password policy. Follow the instance's actual error message or generated-password option.
 
-The checkbox is under **Advanced settings** in the native public-link editor. The current UI is German. Wait for successful saving before distributing the link. Turning the mode off leaves CREATE in place unless the owner explicitly selects different native permissions. Turning the app off falls back to native upload-only sharing.
+The **Upload with folder selection** checkbox is under **Advanced settings** in the native public-link editor. English is the source language; German translations follow Nextcloud's account/browser language. See the [German guide](../apps/folderdrop/README.de.md). Wait for successful saving before distributing the link. Turning the mode off leaves CREATE in place unless the owner explicitly selects different native permissions. Turning the app off falls back to native upload-only sharing.
 
 ## Upgrade and removal
 
@@ -16,8 +16,10 @@ The checkbox is under **Advanced settings** in the native public-link editor. Th
 
 The app stores its mode as a native share attribute. Disabling/removing it does not delete ordinary links or grant reading access. If the feature is no longer needed, turn it off on the relevant links through Files before uninstalling.
 
+When changing app availability through OCC on the official Docker image, restart the PHP/Apache workers afterwards. CLI and web requests have separate APCu caches; the isolated lifecycle test verifies the effective state after the worker restart. Downgrading to the retired 0.1.x portal implementation is unsupported; restore a matching complete backup instead of deploying older code over the migrated database.
+
 ## Known limits
 
-Only Nextcloud 35 is declared. The guard recognizes the native Nextcloud 35 share-update endpoint through public middleware; this integration must be tested again for a new major server release. Team Folders and reshares of another user's folders are not supported. Uploads are non-resumable individual PUT requests; no chunking or local directory upload. Large folder lists are not paginated.
+Only Nextcloud 35 is declared. Public middleware guards the documented OCS share-update endpoint through `IRequest` and `IManager`; no private controller is referenced. This integration must be tested again for a new major release. Team Folders and reshares of another user's folders are not supported. Uploads are non-resumable individual PUT requests; no chunking or local directory upload. Large folder lists are not paginated.
 
 The app makes no automatic network requests to third parties. Public folder names and relative paths are intentional shared information. See SECURITY.md for privacy details.

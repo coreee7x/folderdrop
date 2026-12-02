@@ -1,6 +1,9 @@
 <?php
+/**
+ * SPDX-FileCopyrightText: 2026 Finn Beck
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 declare(strict_types=1);
-// SPDX-License-Identifier: AGPL-3.0-or-later
 namespace OCA\FolderDrop\Controller;
 
 use OCA\FolderDrop\Service\ShareMode;
@@ -11,13 +14,14 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\Files\Folder;
 use OCP\IRequest;
+use OCP\IL10N;
 use OCP\ISession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 
 class PublicController extends PublicShareController {
     private ?IShare $share = null;
-    public function __construct(string $appName, IRequest $request, ISession $session, private IManager $shares) {
+    public function __construct(string $appName, IRequest $request, ISession $session, private IManager $shares, private IL10N $l) {
         parent::__construct($appName, $request, $session);
     }
     public function isValidToken(): bool {
@@ -51,7 +55,7 @@ class PublicController extends PublicShareController {
             usort($folders, static fn(array $a, array $b) => strnatcasecmp($a['name'], $b['name']));
             return new DataResponse(['path' => $path, 'folders' => $folders], 200, $headers);
         } catch (\Exception) {
-            return new DataResponse(['message' => 'Ordner nicht verfügbar.'], 404, $headers);
+            return new DataResponse(['message' => $this->l->t('Folder unavailable.')], 404, $headers);
         }
     }
     private function allowed(mixed $node): bool {

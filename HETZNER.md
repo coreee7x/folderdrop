@@ -1,40 +1,42 @@
-# Prüfung: native Ordnerauswahl auf Hetzner Storage Share
+# Assessment: folder selection on Hetzner Storage Share
 
-Stand: 01.12.2026. Nur öffentliche Dokumentation geprüft; kein Hetzner-Konto verwendet, kein Vertrag abgeschlossen und kein Supportticket versandt.
+Documentation snapshot: **2026-12-01**. Only public documentation was reviewed; no Hetzner account was used, contract accepted or support ticket sent.
 
-## Ergebnis
+## Result
 
-**Apps aus dem Nextcloud App Store sind bei Storage Share ausdrücklich möglich. Für die Installation dieser privaten, noch unveröffentlichten App ist der Weg nicht bestätigt.** Die technische Bauart passt zu einer gewöhnlichen Nextcloud-PHP-App; daraus folgt noch keine Zusage, dass Hetzner das lokale Archiv installiert.
+**Storage Share explicitly supports apps from the Nextcloud App Store. Installation of this unpublished private app has not been confirmed.** FolderDrop is a conventional Nextcloud PHP app, but that alone does not establish that Hetzner will install a local archive.
 
-| Frage | Befund |
+| Question | Finding |
 | --- | --- |
-| Zusätzliche Nextcloud-Apps erlaubt? | Ja, Installation/Aktivierung über das Apps-Menü. Hetzner bietet keinen technischen Support für zusätzlich aktivierte Apps. |
-| Dokumentierter normaler Installationsweg | Nextcloud App Store. |
-| Eigene App-Dateien per SSH/SFTP hochladen? | Storage Share bietet keinen SSH-Login; SFTP/FTPS wird nicht angeboten. WebDAV lädt Nutzdateien hoch, nicht PHP-App-Code in `custom_apps`. |
-| Beliebige Administrationsbefehle möglich? | Nur die von Hetzner bereitgestellte OCC-Auswahlliste. Andere Befehle kann der Support prüfen und gegebenenfalls ausführen. Das ist keine allgemeine Freigabe für beliebigen Code. |
-| Installation privater App-Pakete durch den Support? | In der geprüften offiziellen Dokumentation nicht beantwortet. Vor einer Entscheidung ausdrücklich bestätigen lassen. |
-| Diese App bereits verfügbar? | Nein. Lokaler Prototyp 0.2.0, kein Store-Eintrag, keine Veröffentlichung/Signatur. |
-| Tatsächliche Hetzner-Instanz kompatibel? | Noch ungeprüft. Das Paket deklariert derzeit nur Nextcloud 35 und PHP ab 8.3. |
+| Additional Nextcloud apps allowed? | Yes, through the Apps menu; Hetzner does not provide technical support for additional apps |
+| Documented normal installation route | Nextcloud App Store |
+| Upload app code through SSH/SFTP? | No SSH login and no SFTP/FTPS on Storage Share; WebDAV uploads user files, not PHP code into `custom_apps` |
+| Arbitrary administration commands? | Only Hetzner's provided OCC selection; support can assess other commands |
+| Support installation of private packages? | Not answered by the reviewed official documentation; obtain explicit confirmation |
+| FolderDrop available in the Store? | No; 0.2.1 is prepared, with certificate issuance and publication pending |
+| Actual Hetzner instance compatible? | Unverified; FolderDrop declares only Nextcloud 35 and PHP 8.3+ |
 
-## Welche Wege kommen infrage?
+## Possible routes
 
-1. **Veröffentlichung im App Store:** App vervollständigen, prüfen, Kontakt-/Repository-Angaben ergänzen und den Nextcloud-Veröffentlichungsprozess durchlaufen. Dann wäre der dokumentierte Installationsweg grundsätzlich vorhanden. Die konkrete Verfügbarkeit auf der Hetzner-Instanz und deren Serverversion weiterhin prüfen. Es wurde nichts veröffentlicht.
-2. **Private Installation durch Hetzner:** Vorher eine ausdrückliche Bestätigung einholen. Ein lokales `.tar.gz` oder ein Administrator-Konto allein belegen diese Möglichkeit nicht.
-3. **Eigene Nextcloud auf einem Hetzner Cloud Server:** Dort ist die Installation eigener Apps grundsätzlich unter eigener Administration möglich. Betrieb, Updates und Sicherungen müssen selbst eingerichtet werden. Das ist ein anderes Produkt als Storage Share; hier wurde kein Server gebucht oder eingerichtet.
+1. **App Store publication:** complete validation and Nextcloud's publication process. Then verify availability and compatibility on the particular Hetzner instance.
+2. **Private installation by Hetzner:** obtain explicit confirmation of package/signature requirements, reviews, costs and update handling. An archive or administrator account does not establish this capability.
+3. **Self-managed Nextcloud on Hetzner Cloud:** own apps can be installed under your own administration. You must operate, update and back up the server. This is a different product; no server was purchased or configured here.
 
-Die Ordnerauswahl-App selbst benötigt keine zusätzlichen Systempakete, Shell-Befehle, Docker-Dienste oder externen Webserver. Anforderungen der eigenständigen Memories-App (z. B. FFmpeg) sind davon getrennt beim Anbieter zu prüfen.
+FolderDrop itself needs no extra system packages, shell commands, Docker services or external server. Check separate Memories requirements, such as FFmpeg, with the provider.
 
-## Vorbereitete Anfrage an Hetzner
+## Prepared support inquiry
 
-> Wir möchten auf Storage Share eine eigene klassische PHP-App für Nextcloud betreiben. Sie ergänzt die erweiterten Einstellungen öffentlicher Ordnerfreigaben um „Hochladen mit Ordnerauswahl“. Derselbe native Freigabelink bleibt auf reinem Upload-Recht; eine eigene Vorlage zeigt nur Unterordner und lädt über Nextcloud Public DAV hoch. Native Passwörter, Ablaufdatum und Widerruf bleiben erhalten. Die App benötigt keine zusätzliche Datenbanktabelle, Systempakete, Shell-Zugriffe, externen Dienste oder eigenen Cron-Daemon. Der Prototyp ist derzeit ausschließlich für Nextcloud 35 und PHP ab 8.3 deklariert und lokal auf Nextcloud 35.0.3 geprüft.
+> We would like to run a conventional custom PHP app for Nextcloud on Storage Share. It adds “Upload with folder selection” to advanced public-folder sharing settings. The same native link retains CREATE-only permissions; a custom template shows subfolders and uploads through Nextcloud Public DAV. Native passwords, expiration and revocation remain effective. No additional persistent table, system packages, shell access, external service or cron daemon is required. The prototype declares Nextcloud 35 and PHP 8.3+ and has been tested locally on Nextcloud 35.0.3.
 >
-> Können Sie eine solche private, nicht im App Store veröffentlichte App nach Prüfung installieren? Falls ja: Welche Paket-/Signaturanforderungen, Prüfungen, Kosten und Update-Regeln gelten? Bleibt die App bei automatischen Nextcloud-Updates erhalten, und welche Server-/PHP-Version wäre für unsere Instanz verfügbar? Falls private Apps nicht möglich sind: Können Apps nach Veröffentlichung im regulären Nextcloud App Store installiert werden, sofern sie zur Instanzversion passen?
+> Can you review and install such a private app that is not yet published in the App Store? What package/signature requirements, reviews, costs and update rules apply? Would it survive automatic Nextcloud updates, and which server/PHP versions would our instance use? If private installation is unavailable, can it be installed after normal App Store publication when compatible with the instance?
 
-## Quellen
+This is a draft, not a sent message.
 
-- [Hetzner: Zusätzliche Apps](https://docs.hetzner.com/de/storage/storage-share/faq/additional-apps/) – Apps-Menü, zusätzliche Apps, kein Support dafür.
-- [Hetzner: Storage Box vs. Storage Share](https://docs.hetzner.com/de/storage/storage-box/faq/storage-box-vs-storage-share/) – Installation von Apps aus dem Store, Produktunterschiede.
-- [Hetzner: Storage-Vergleich](https://docs.hetzner.com/de/storage/general/which-storage-is-right-for-me/) – kein SSH-Login für Storage Share.
-- [Hetzner: Daten hochladen, bearbeiten, teilen](https://docs.hetzner.com/de/storage/storage-share/faq/upload-edit-share-files/) – kein SFTP/FTPS für Storage Share.
-- [Hetzner: OCC-Befehle](https://docs.hetzner.com/de/storage/storage-share/configuration/occ-commands/) – geprüfte Befehlsauswahl, Supportprüfung für weitere Befehle.
-- [Nextcloud: App-Store-Regeln](https://docs.nextcloud.com/server/stable/developer_manual/app_publishing_maintenance/publishing.html) und [Veröffentlichungsprozess](https://docs.nextcloud.com/server/stable/developer_manual/app_publishing_maintenance/release_process.html) – öffentliche APIs, Lizenz, Wartung und Veröffentlichung.
+## Sources
+
+- [Additional apps](https://docs.hetzner.com/storage/storage-share/faq/additional-apps/) — Apps menu and support limits.
+- [Storage Box versus Storage Share](https://docs.hetzner.com/storage/storage-box/faq/storage-box-vs-storage-share/) — Store apps and product differences.
+- [Storage comparison](https://docs.hetzner.com/storage/general/which-storage-is-right-for-me/) — no SSH login for Storage Share.
+- [Uploading, editing and sharing](https://docs.hetzner.com/storage/storage-share/faq/upload-edit-share-files/) — no SFTP/FTPS.
+- [OCC commands](https://docs.hetzner.com/storage/storage-share/configuration/occ-commands/) — provided command selection and support assessment.
+- [Nextcloud publishing rules](https://docs.nextcloud.com/server/stable/developer_manual/app_publishing_maintenance/publishing.html) and [release process](https://docs.nextcloud.com/server/stable/developer_manual/app_publishing_maintenance/release_process.html).

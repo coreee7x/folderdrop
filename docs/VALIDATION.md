@@ -1,25 +1,56 @@
 # Release validation — FolderDrop 0.2.1
 
-Checked locally on 2026-12-01. The public release and certificate issuance are still pending.
+Reviewed on **2026-12-02** against Nextcloud's app publishing requirements, AI Contribution Policy, contribution guidelines and license-header guidance. Technical preparation is complete for the declared Nextcloud 35 target. Human contributor review/live testing, trusted certificate issuance and App Store acceptance remain required.
 
-## Executed
+## Review scope
 
-- Frontend rebuilt from the locked dependency tree; full license notices generated for the 10 packages actually included in the bundle.
-- Official current App Store XML schema downloaded from apps.nextcloud.com; `appinfo/info.xml` validates, including English/German metadata, SPDX license, maintainer, repository, bugs and documentation fields.
-- Release file/secret checks pass. Runtime archive is built from an explicit allowlist with a single `folderdrop/` top-level directory. Credentials, keys, `.env`, tests, build dependencies and development sources are not included.
-- Fresh installation in the separate `folderdrop-ci-1796158976162` Docker project completed. This used new database/application volumes, not the existing photo archive. Nextcloud 35.0.3 enabled FolderDrop 0.2.1 through normal app installation, including the initial migration sequence.
-- **23/23 integration checks passed**: same native link and CREATE-only permissions, public picker, folder-only JSON, special characters, traversal rejection, correct upload targets, root uploads, denied GET/HEAD/PROPFIND/DELETE/download/preview, collision protection, rejected unsafe permission changes, denied unauthorized management, dynamic folders, disable/re-enable, direct attribute creation, unaffected standard links, password/expiry retention, expired links, native password gate, password-session revocation and link deletion.
-- Test fixtures and anonymous shares were cleaned up. The separate test containers were stopped; test volumes were retained. No development volumes were deleted or used for these tests.
-- Public certificate request generated locally with a 4096-bit RSA key and CN=folderdrop. The private key and CSR are ignored by Git. No certificate request was submitted and no DCO sign-off was added by the agent.
-- Four release regression tests pass: runtime-only archive contents, matching SHA-256, refusal of unsigned Store submission and explicit certificate/unsigned packaging mode. PowerShell scripts parse without syntax errors. Git staging is checked for excluded paths, actual local password values and private-key blocks.
-- An unsigned test archive was generated. Unsigned archives are explicitly labeled and the Store submission tool refuses them.
+Read the project-owned PHP controllers, services, listener, middleware, migrations, public template, public/sharing JavaScript, build/release/admin/test scripts, Docker configuration, workflows and documentation. Generated sharing code was rebuilt from readable source and locked dependencies. The ten packages included in the bundle were checked for package identity, source repository and declared license; this was not a line-by-line audit of every transitive dependency.
 
-## Prepared, not yet exercised externally
+Compared public-share authentication, request routing and integrity-command usage with the actual implementations in the official Nextcloud **35.0.3** image. Runtime code uses public OCP interfaces and documented Files UI/event hooks. Password-bound sessions, token validity and public DAV authorization are delegated to Nextcloud. No access-control bypass was reproduced by this bounded review and its tests; this is not a guarantee that no vulnerabilities exist. No security report was filed by the agent.
 
-- The source repository is public at https://github.com/coreee7x/folderdrop. GitHub CI started for initial commit 70267b2: https://github.com/coreee7x/folderdrop/actions/runs/46746246252. The manually triggered signed-release workflow has not been run because the issued certificate is still pending.
-- Signing delegates to native `occ integrity:sign-app` and `integrity:check-app` in a disposable Nextcloud image. The commands are available without installing a server. A trusted signed release cannot be generated or verified until Nextcloud issues the app certificate.
-- Store registration/release payload creation and API submission are prepared. No Store API token or account was used, and no release was submitted.
-- Store approval, actual installation on Hetzner and other Nextcloud major versions have not been tested or claimed.
-- Screenshots are optional Store metadata and have not been added as synthetic mockups. Existing live browser testing of the local 0.2.0 implementation is recorded in APP-TESTERGEBNISSE.md; 0.2.1 changes packaging/metadata/build tooling, not runtime sharing behavior.
+## Changes and findings addressed
 
-Before submission, the human maintainer must review the access control logic, dependencies and licensing and personally test the supported live views. Nextcloud's certificate contribution requires personal DCO certification and AI disclosure; see docs/CERTIFICATE_REQUEST.md.
+- English source strings, interface defaults, comments, tool output and primary documentation, with complete German catalogs through native Nextcloud localization. Store summaries/descriptions and a separate user guide are also available in German.
+- SPDX copyright/license headers on project-owned code, preserving upstream schema and bundled license notices. Generated runtime source and its readable mirror are checked before packaging.
+- Replaced the private sharing-controller reference with a guard using the public request/share APIs and documented OCS update path.
+- Corrected reused sharing-editor state and late asynchronous save responses so another link cannot inherit the previous link's state.
+- Added unit tests and a populated legacy-upgrade fixture. Matching recorded child links are revoked while foreign, mismatched and unrecorded links and file contents survive.
+- Added disable/re-enable lifecycle checks, including a worker restart for the Docker image's separate CLI/web APCu caches. Test request connections close across controlled restarts. A fresh database avoids rate-limit accumulation from repeated negative tests; protections are not weakened.
+- Fixed native signing to read the private key through `php://stdin`. Synthetic offline tests now reach native signature generation and verify rejection of untrusted certificates without changing the release manifest.
+- AI assistance is disclosed in documentation and commit trailers. The certificate contribution has a human-created DCO sign-off and the human completed its personal checklist. The agent did not add a DCO sign-off or certify human review.
+
+## Executed checks
+
+| Check | Result |
+| --- | --- |
+| PHP unit tests against actual Nextcloud interfaces | **53 passed, 104 assertions** |
+| Frontend tests, including English/German catalogs, DOM text safety, upload errors and editor state | **16 passed** |
+| Fresh isolated Nextcloud HTTP/integration checks | **27 passed** |
+| Archive, unsigned submission refusal and synthetic signing regressions | **6 passed** |
+| Locked frontend build and bundled license notices | **Passed; 10 bundled packages** |
+| npm dependency audit | **0 known vulnerabilities** at review time |
+| PHP syntax and official App Store `info.xml` schema | **Passed** |
+
+Integration project `folderdrop-ci-1796202695259` used new volumes and synthetic fixtures, never the development archive or its volumes. Checks cover CREATE-only native links, folder-only JSON, English/German pages and errors, Unicode paths, traversal/file rejection, selected/root upload contents, denied DAV/download/preview access, collision protection, unsafe permission-update rejection, ownership and management authorization, dynamic folders, native password/expiry retention, expired links, old-session revocation, populated migration, lifecycle fallback and native-share deletion.
+
+The isolated review instance was retained using `node scripts/ci-app.mjs --review`. It contains synthetic data only, an owner quota of 128 MB and review links expiring after two days. Local context is in ignored `local/review-context.json`; no test credentials or share tokens are published. The normal CI invocation stops only its own containers/network after testing and retains volumes. No Docker volumes were deleted.
+
+Agent-operated browser verification observed the English picker, navigation through `2026/SummerCamp` with existing files hidden, the native password gate followed by the German picker, and the checked extension option in both English and German native sharing editors. Saving the existing English share showed **Share saved**. The browser file-chooser operation was interrupted by the automation tool; a completed browser upload is **not** claimed. HTTP tests verified actual upload bytes and frontend tests exercised the upload logic.
+
+Unsigned artifact: `dist/folderdrop-0.2.1-unsigned.tar.gz`. SHA-256: `66480f706c5352afdd2906188bda547a5b225371dd09d2f3774f06a3215a382c`. This is a local test artifact, not a Store release. Its explicit runtime allowlist excludes credentials, keys, `.env`, fixtures, tests, build dependencies and development source.
+
+## Remaining human and external steps
+
+1. The contributor must personally review and understand access control, dependency provenance, licensing and changes, and test the supported authenticated sharing and anonymous password/upload views. Repeat the browser upload manually. Follow [HUMAN_REVIEW.md](HUMAN_REVIEW.md). Agent-operated testing does not replace this AI-policy requirement.
+2. Nextcloud must review the [certificate request](https://github.com/nextcloud/app-certificate-requests/pull/1528) and issue a trusted app certificate. No private signing key was uploaded.
+3. After issuance, test successful trusted signing, publish the reviewed release and register/submit it to the Store. Acceptance is controlled by Nextcloud. Hetzner installation and other Nextcloud major versions have not been tested or certified.
+
+See [RELEASING.md](RELEASING.md). Historical prototype reports remain explicitly historical.
+
+## Primary references
+
+- [Nextcloud app publishing requirements](https://docs.nextcloud.com/server/latest/developer_manual/app_publishing_maintenance/publishing.html)
+- [Nextcloud AI Contribution Policy](https://github.com/nextcloud/.github/blob/master/AI_POLICY.md)
+- [Contribution guidelines and unit tests](https://github.com/nextcloud/.github/blob/master/CONTRIBUTING.md)
+- [SPDX source-header guidance](https://github.com/nextcloud/server/blob/master/contribute/HowToApplyALicense.md)
+- [Nextcloud localization](https://docs.nextcloud.com/server/stable/developer_manual/basics/front-end/l10n.html)

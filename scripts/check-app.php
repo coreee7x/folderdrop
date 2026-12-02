@@ -1,5 +1,8 @@
 <?php
-// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * SPDX-FileCopyrightText: 2026 Finn Beck
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 // Standalone metadata validation; no Nextcloud installation or credentials needed.
 $directory = $argv[1] ?? __DIR__ . '/../apps/folderdrop';
 $schema = $argv[2] ?? __DIR__ . '/../tools/schema/info.xsd';

@@ -2,12 +2,12 @@
 
 Public source repository: https://github.com/coreee7x/folderdrop. The reviewed initial commit was uploaded on 2026-12-01. The App Store entry and signed release are still pending. The app ID had no visible Store page when checked on 2026-12-01; only the Store's registration process can confirm ownership.
 
-Certificate request: https://github.com/nextcloud/app-certificate-requests/pull/1528. As of 2026-12-01 it is a draft containing one CSR file; the commit includes the contributor's personal sign-off and an `Assisted-by:` trailer, and the automated DCO check passed. The contributor must personally complete the DCO and AI-policy checkboxes before marking it ready for review. No certificate has been issued yet.
+Certificate request: https://github.com/nextcloud/app-certificate-requests/pull/1528. It contains one public CSR file; the commit includes the contributor's personal sign-off and an `Assisted-by:` trailer, and the automated DCO check passed. The contributor has completed the personal DCO and AI-policy checkboxes. Certificate issuance still requires upstream review. Review the evidence and remaining human checks in [VALIDATION.md](VALIDATION.md) before publication. No certificate has been issued yet.
 
 ## What is prepared
 
-- App metadata in English/German, maintainer and issue/documentation URLs, SPDX license, full corresponding source and bundled license notices.
-- A locked frontend build, schema/secret/package checks, an isolated fresh-install integration suite, CI and a manually triggered signed-release workflow.
+- English source and documentation, German interface/Store translations and user guide, maintainer and issue/documentation URLs, SPDX license, security contact, full corresponding source and bundled license notices.
+- A locked frontend build, PHP/frontend unit tests, schema/secret/package checks, isolated fresh-install and populated-upgrade integration checks, offline signing regression tests, CI and a manually triggered signed-release workflow.
 - Public certificate request `local/signing/folderdrop.csr`; private key `local/signing/folderdrop.key`. These local files remain excluded from this app repository. Only the public CSR was uploaded to the certificate-request fork. Never publish the `.key` file. `.gitignore` does not exclude it from OneDrive or another sync service; keep a secure private backup of the signing key.
 - Full certificate-request template in `docs/CERTIFICATE_REQUEST.md`. Personal certification checkboxes are reserved for the human contributor.
 
@@ -30,12 +30,14 @@ Nextcloud must issue the certificate; this is an external step and cannot be sim
 ```powershell
 npm ci --prefix tools/folderdrop-ui
 npm run build --prefix tools/folderdrop-ui
+npm test --prefix tools/folderdrop-ui
+node scripts/test-php.mjs
 node scripts/check-release.mjs
 node scripts/ci-app.mjs
 node scripts/package-app.mjs --key local/signing/folderdrop.key --certificate local/signing/folderdrop.crt
 ```
 
-The signed package is `dist/folderdrop-0.2.1.tar.gz`, with a SHA-256 file and a release manifest. Signing and signature validation run in a disposable Nextcloud container, not the live instance. The private key is passed on stdin and is never copied into the app or container filesystem. An unsigned package requires explicit `--unsigned`, has `-unsigned` in its filename, and is refused by the submission tool.
+The signed package is `dist/folderdrop-0.2.1.tar.gz`, with a SHA-256 file and a release manifest. Signing and signature validation run offline in disposable Nextcloud containers. The private key is passed through `php://stdin` and is never copied into the app or container filesystem. An unsigned package requires explicit `--unsigned`, has `-unsigned` in its filename, and is refused by the submission tool. To run the six packaging/signing regression tests, first generate an unsigned archive, then run `node --test scripts/test-release.mjs`; these tests use synthetic certificates only.
 
 For GitHub Actions, add the private key as secret `APP_SIGNING_KEY` and the issued public certificate as `APP_SIGNING_CERTIFICATE`. Create the reviewed version tag, then run **Prepare signed release draft** for that tag. It runs the tests and creates a draft GitHub release. It does not publish to the Nextcloud Store automatically.
 

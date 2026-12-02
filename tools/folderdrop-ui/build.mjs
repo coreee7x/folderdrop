@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Finn Beck
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { build } from 'esbuild'
 import { copyFileSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { dirname, join, resolve, parse } from 'node:path'
@@ -6,10 +8,15 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../..')
 mkdirSync(join(root, 'local'), { recursive: true })
-const result = await build({ absWorkingDir: here, entryPoints: ['sharing.js'], bundle: true, minify: true, format: 'iife', target: 'es2022', outfile: '../../apps/folderdrop/js/sharing.js', metafile: true })
+const result = await build({ absWorkingDir: here, entryPoints: ['sharing.js'], bundle: true, minify: true, format: 'iife', target: 'es2022', outfile: '../../apps/folderdrop/js/sharing.js', metafile: true,
+  banner: { js: '/* SPDX-FileCopyrightText: 2026 Finn Beck\n * SPDX-License-Identifier: AGPL-3.0-or-later */' },
+})
 writeFileSync(join(root, 'local/folderdrop-bundle-meta.json'), JSON.stringify(result.metafile))
 mkdirSync(join(root, 'apps/folderdrop/src'), { recursive: true })
 copyFileSync(join(here, 'sharing.js'), join(root, 'apps/folderdrop/src/sharing.js'))
+copyFileSync(join(root, 'SECURITY.md'), join(root, 'apps/folderdrop/SECURITY.md'))
+const german = JSON.parse(readFileSync(join(root, 'apps/folderdrop/l10n/de.json'), 'utf8'))
+writeFileSync(join(root, 'apps/folderdrop/l10n/de.js'), '// SPDX-FileCopyrightText: 2026 Finn Beck\n// SPDX-License-Identifier: AGPL-3.0-or-later\nOC.L10N.register("folderdrop", ' + JSON.stringify(german.translations, null, 2) + ', ' + JSON.stringify(german.pluralForm) + ');\n')
 
 const packages = new Map()
 for (const input of Object.keys(result.metafile.inputs).filter(path => path.includes('node_modules/'))) {

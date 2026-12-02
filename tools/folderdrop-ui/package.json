@@ -3,15 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@nextcloud/sharing": "0.4.0",
     "@nextcloud/router": "^3.0.0",
+    "@nextcloud/l10n": "3.4.1",
     "@nextcloud/dialogs": "^7.0.0"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "jsdom": "26.1.0"
   },
   "overrides": {
     "minimatch": "11.0.10"

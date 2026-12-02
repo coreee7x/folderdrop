@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Finn Beck
+# SPDX-License-Identifier: AGPL-3.0-or-later
 name: Prepare signed release draft
 on:
   workflow_dispatch:
@@ -37,6 +39,8 @@ jobs:
           JS
       - run: npm ci --prefix tools/folderdrop-ui
       - run: npm run build --prefix tools/folderdrop-ui
+      - run: npm test --prefix tools/folderdrop-ui
+      - run: node scripts/test-php.mjs
       - run: node scripts/check-release.mjs
       - run: node scripts/ci-app.mjs
       - name: Sign and validate release package

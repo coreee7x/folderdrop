@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Finn Beck
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -19,6 +21,8 @@ writeFileSync(environmentFile, Object.entries(settings).map(([key, value]) => `$
 const context = ['compose', '--env-file', environmentFile, '--file', join(root, 'compose.app-test.yaml'), '--project-name', project];
 const compose = (args, options = {}) => execFileSync('docker', [...context, ...args], { cwd: root, stdio: 'inherit', ...options });
 const occ = args => compose(['exec', '-T', '-u', 'www-data', 'app', 'php', 'occ', ...args]);
+const testEnvironment = { ...process.env, FOLDERDROP_ENV_FILE: environmentFile, FOLDERDROP_COMPOSE_FILE: join(root, 'compose.app-test.yaml'), FOLDERDROP_COMPOSE_PROJECT: project, FOLDERDROP_RESULTS_FILE: join(root, 'local/app-ci-results.json'), FOTOCLOUD_TEST_PORT: String(port) };
+let reviewReady = false;
 console.log(`Isolated integration test: ${project}, port ${port}. Development volumes are not used.`);
 try {
   compose(['up', '-d', '--wait', '--wait-timeout', '600']);
@@ -27,8 +31,13 @@ try {
   for (const [user, password] of [['archiv', settings.ARCHIV_PASSWORD], ['test-unberechtigt', settings.UNBERECHTIGT_PASSWORD]]) {
     compose(['exec', '-T', '-u', 'www-data', '-e', 'OC_PASS', 'app', 'php', 'occ', 'user:add', '--password-from-env', user], { env: { ...process.env, OC_PASS: password } });
   }
-  execFileSync(process.execPath, ['scripts/verify-app.mjs'], { cwd: root, stdio: 'inherit', env: { ...process.env, FOLDERDROP_ENV_FILE: environmentFile, FOLDERDROP_COMPOSE_FILE: join(root, 'compose.app-test.yaml'), FOLDERDROP_COMPOSE_PROJECT: project, FOLDERDROP_RESULTS_FILE: join(root, 'local/app-ci-results.json'), FOTOCLOUD_TEST_PORT: String(port) } });
+  execFileSync(process.execPath, ['scripts/verify-app.mjs'], { cwd: root, stdio: 'inherit', env: testEnvironment });
+  if (process.argv.includes('--review')) {
+    execFileSync(process.execPath, ['scripts/prepare-review.mjs'], { cwd: root, stdio: 'inherit', env: testEnvironment });
+    reviewReady = true;
+  }
 } finally {
   // Stop only this uniquely named test project. Retain its volumes for inspection; never prune the development stack.
-  compose(['down']);
+  if (!reviewReady) compose(['down']);
+  else console.log('Isolated review instance retained. Context: local/review-context.json');
 }

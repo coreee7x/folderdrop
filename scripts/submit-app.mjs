@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Finn Beck
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { createSign, createHash, X509Certificate, createPrivateKey } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';

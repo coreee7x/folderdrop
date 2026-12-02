@@ -1,4 +1,7 @@
-/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/*
+ * SPDX-FileCopyrightText: 2026 Finn Beck
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 .fd-shell { box-sizing:border-box; width:min(940px,100%); margin:0 auto; padding:38px 28px 64px; color:var(--color-main-text); }
 .fd-shell * { box-sizing:border-box; }
 .fd-intro { margin-bottom:28px; }

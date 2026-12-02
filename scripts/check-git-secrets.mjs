@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Finn Beck
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 const paths = execFileSync('git', ['ls-files'], {encoding:'utf8'}).trim().split(/\r?\n/).filter(Boolean);

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Finn Beck
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root, users, archive, check, request, ocs, occ, dav, mkdir, sharesApi, createDrop, syntheticPhoto } from './lib.mjs';
@@ -8,9 +10,9 @@ try {
   const existing = (await ocs('cloud/users')).users;
   for (const role of ['archiv', 'leitung1', 'leitung2', 'outsider']) {
     const [userid, password] = users[role];
-    check(password, `Passwort fuer ${userid} fehlt in .env.`);
+    check(password, `Password for ${userid} is missing from .env.`);
     if (!existing.includes(userid)) await ocs('cloud/users', { method: 'POST', data: {
-      userid, password, displayName: userid, quota: '1 GB', language: 'de',
+      userid, password, displayName: userid, quota: '1 GB', language: 'en',
     } });
     if (role.startsWith('leitung')) {
       const membership = await ocs(`cloud/users/${userid}/groups`);
@@ -39,8 +41,8 @@ try {
     const existing = await dav(users.archiv, path, 'HEAD');
     if (existing.status === 404) {
       const result = await dav(users.archiv, path, 'PUT', syntheticPhoto(color, date), { 'Content-Type': 'image/jpeg', 'If-None-Match': '*' });
-      check(result.status === 201, `Testfoto ${name}: HTTP ${result.status}`);
-    } else check(existing.status === 200, `Testfoto ${name}: HTTP ${existing.status}`);
+      check(result.status === 201, `Test photo ${name}: HTTP ${result.status}`);
+    } else check(existing.status === 200, `Test photo ${name}: HTTP ${existing.status}`);
   }
   for (const role of ['archiv', 'leitung1', 'leitung2']) {
     occ('user:setting', users[role][0], 'memories', 'timelinePath', `/${archive}`);
@@ -49,16 +51,16 @@ try {
   const album = await request(albumPath, { user: users.archiv, method: 'MKCOL' });
   check([201, 405].includes(album.status), `Testalbum: HTTP ${album.status}`);
   const albumFiles = await request(albumPath, { user: users.archiv, method: 'PROPFIND', headers: { Depth: '1' } });
-  check(albumFiles.status === 207, 'Testalbum nicht lesbar.');
+  check(albumFiles.status === 207, 'Test album is not readable.');
   if ((albumFiles.body.toString().match(/<d:response>/g) || []).length === 1) {
     occ('photos:albums:add', 'archiv', 'Vereins-Testalbum', `${archive}/2026/2026-08-01_Sommerlager/Test-Sommer.jpg`);
   }
   let drop = shares.find(s => s.path === `/${archive}/2026/2026-08-01_Sommerlager` && Number(s.share_type) === 3 && Number(s.permissions) === 4);
-  if (!drop) drop = await createDrop(`${archive}/2026/2026-08-01_Sommerlager`, 'Lokaler Sommerlager-Test: nur Upload');
+  if (!drop) drop = await createDrop(`${archive}/2026/2026-08-01_Sommerlager`, 'Local summer camp test: upload only');
   mkdirSync(join(root, 'local'), { recursive: true });
   writeFileSync(join(root, 'local/demo-links.json'), JSON.stringify({
     uploadUrl: drop.url, expires: drop.expiration, permissions: Number(drop.permissions),
   }, null, 2));
-  console.log('Demo eingerichtet: Archiv, foto-team, vier Testkonten und drei synthetische JPEGs.');
-  console.log('Lokaler Upload-Link steht in local/demo-links.json; Passwoerter stehen ausschliesslich in .env.');
+  console.log('Demo ready: archive, foto-team, four test accounts and three synthetic JPEGs.');
+  console.log('The local upload link is in local/demo-links.json; passwords are stored only in .env.');
 } catch (error) { console.error(error.message); process.exitCode = 1; }

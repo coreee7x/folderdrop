@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Finn Beck
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +17,7 @@ mkdirSync(join(root, 'local/releases'), { recursive: true });
 mkdirSync(join(root, 'dist'), { recursive: true });
 const staging = mkdtempSync(join(root, `local/releases/${version}-`));
 const stagedApp = join(staging, 'folderdrop'); mkdirSync(stagedApp);
-for (const name of ['appinfo', 'css', 'img', 'js', 'lib', 'templates', 'COPYING', 'README.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md']) {
+for (const name of ['appinfo', 'css', 'img', 'js', 'l10n', 'lib', 'templates', 'COPYING', 'README.md', 'README.de.md', 'SECURITY.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md']) {
   cpSync(join(app, name), join(stagedApp, name), { recursive: true });
 }
 // Sign only the staged runtime files. A previously signed source tree is not accepted.
@@ -26,9 +28,9 @@ if (!unsigned) {
   const privateKey = createPrivateKey(readFileSync(resolve(key)));
   if (!issued.subject.split('\n').includes('CN=folderdrop') || !issued.checkPrivateKey(privateKey)) throw new Error('Issued app certificate does not match the app ID and key');
   if (issued.checkIssued(issued)) throw new Error('Self-signed test certificates are not accepted');
-  const container = ['run', '--rm', '-i', '--entrypoint', 'php', '--mount', `type=bind,source=${stagedApp},target=/app`, '--mount', `type=bind,source=${resolve(certificate)},target=/certificate,readonly`, 'nextcloud:35.0.3-apache', '/usr/src/nextcloud/occ'];
+  const container = ['run', '--rm', '--network=none', '-i', '--entrypoint', 'php', '--mount', `type=bind,source=${stagedApp},target=/app`, '--mount', `type=bind,source=${resolve(certificate)},target=/certificate,readonly`, 'nextcloud:35.0.3-apache', '/usr/src/nextcloud/occ'];
   // Signing is isolated from the running Nextcloud. The private key is provided on stdin only.
-  execFileSync('docker', [...container, 'integrity:sign-app', '--privateKey=/dev/stdin', '--certificate=/certificate', '--path=/app'], { cwd: root, input: readFileSync(resolve(key)), stdio: ['pipe', 'pipe', 'pipe'] });
+  execFileSync('docker', [...container, 'integrity:sign-app', '--privateKey=php://stdin', '--certificate=/certificate', '--path=/app'], { cwd: root, input: readFileSync(resolve(key)), stdio: ['pipe', 'pipe', 'pipe'] });
   execFileSync('docker', [...container, 'integrity:check-app', '--path=/app', 'folderdrop'], { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] });
 }
 const fileName = `folderdrop-${version}${unsigned ? '-unsigned' : ''}.tar.gz`;

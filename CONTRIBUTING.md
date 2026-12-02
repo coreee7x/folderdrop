@@ -9,6 +9,8 @@ Node.js 22 or newer and Docker Compose are required. The server does not need No
 ```sh
 npm ci --prefix tools/folderdrop-ui
 npm run build --prefix tools/folderdrop-ui
+npm test --prefix tools/folderdrop-ui
+node scripts/test-php.mjs
 node scripts/check-release.mjs
 node scripts/ci-app.mjs
 node scripts/package-app.mjs --unsigned
@@ -20,7 +22,11 @@ Report ordinary bugs through https://github.com/coreee7x/folderdrop/issues. See 
 
 ## Compatibility and security
 
-Use the public OCP interfaces and the documented Files sharing UI/event hooks. The native share endpoint guard is deliberately limited to Nextcloud 35; verify it against the actual server before extending compatibility. Folder selection must never add READ, UPDATE, DELETE or SHARE permissions. All file transfers go through native Public DAV; do not write guest uploads directly to storage. Preserve password, expiry and revocation behavior.
+Use the public OCP interfaces and documented Files sharing UI/event hooks. The middleware guards the documented public OCS share-update endpoint and must not reference private controllers. Compatibility is deliberately limited to the tested Nextcloud 35 release; verify it before extending the range. Folder selection must never add READ, UPDATE, DELETE or SHARE permissions. All transfers go through native Public DAV. Preserve password, expiry and revocation behavior.
+
+Use English source strings and Nextcloud's translation helpers. Maintain `apps/folderdrop/l10n/de.json`; the frontend build generates its JavaScript catalog. Translation tests require complete German coverage and unchanged placeholders. Do not edit generated `js/sharing.js` or `src/sharing.js` directly.
+
+The PHP runner downloads a pinned official PHPUnit PHAR and verifies its recorded SHA-256 before execution. Unit tests use the real interfaces from the official Nextcloud image without network access. The populated-upgrade fixture runs only in the isolated CI stack; tests are excluded from release archives.
 
 Runtime changes need appropriate automated tests and a live Nextcloud check, including the anonymous public-link view. Contributor review and testing remain required before submission to Nextcloud.
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Finn Beck
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -28,7 +30,7 @@ export function occ(...args) {
 export async function request(path, { user, method = 'GET', headers = {}, body } = {}) {
   const auth = user ? { Authorization: `Basic ${Buffer.from(user.join(':')).toString('base64')}` } : {};
   const response = await fetch(`${base}${path}`, {
-    method, headers: { ...auth, ...headers }, body, redirect: 'manual', signal: AbortSignal.timeout(60000),
+    method, headers: { Connection: 'close', ...auth, ...headers }, body, redirect: 'manual', signal: AbortSignal.timeout(60000),
   });
   return { status: response.status, headers: response.headers, body: Buffer.from(await response.arrayBuffer()) };
 }
@@ -38,7 +40,7 @@ export async function ocs(path, { user = users.admin, method = 'GET', data } = {
     body: data ? new URLSearchParams(data).toString() : undefined,
   });
   let json;
-  try { json = JSON.parse(response.body.toString()).ocs; } catch { throw new Error(`OCS-Antwort ungueltig: HTTP ${response.status}`); }
+  try { json = JSON.parse(response.body.toString()).ocs; } catch { throw new Error(`Invalid OCS response: HTTP ${response.status}`); }
   check([100, 200].includes(json.meta.statuscode), `OCS ${method} ${path}: ${json.meta.statuscode} ${json.meta.message}`);
   return json.data;
 }
@@ -50,7 +52,7 @@ export async function dav(user, path, method = 'GET', body, headers = {}) {
 }
 export async function mkdir(user, path) {
   const response = await dav(user, path, 'MKCOL');
-  check([201, 405].includes(response.status), `Ordner ${path}: HTTP ${response.status}`);
+  check([201, 405].includes(response.status), `Folder ${path}: HTTP ${response.status}`);
 }
 export const sharesApi = 'apps/files_sharing/api/v1/shares';
 export async function createDrop(path, label) {
@@ -58,13 +60,13 @@ export async function createDrop(path, label) {
   const share = await ocs(sharesApi, { user: users.archiv, method: 'POST', data: {
     path: `/${path}`, shareType: '3', permissions: '4', expireDate: expiry, label,
   } });
-  check(Number(share.permissions) === 4, 'File Drop besitzt unerwartete Rechte.');
+  check(Number(share.permissions) === 4, 'File drop has unexpected permissions.');
   return share;
 }
 export function syntheticPhoto(color, date) {
   const jpeg = docker(['exec', '-T', 'app', 'ffmpeg', '-v', 'error', '-f', 'lavfi', '-i',
     `color=c=${color}:s=640x480`, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'mjpeg', 'pipe:1']);
-  // Minimaler EXIF-Block: DateTimeOriginal im Exif-IFD; keine Person-/GPS-Daten.
+  // Minimal EXIF block: DateTimeOriginal in the Exif IFD; no personal or GPS data.
   const tiff = Buffer.alloc(64);
   tiff.write('II'); tiff.writeUInt16LE(42, 2); tiff.writeUInt32LE(8, 4);
   tiff.writeUInt16LE(1, 8); tiff.writeUInt16LE(0x8769, 10); tiff.writeUInt16LE(4, 12);

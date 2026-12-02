@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Finn Beck
+# SPDX-License-Identifier: AGPL-3.0-or-later
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path $PSScriptRoot -Parent
 $directory = Join-Path $repositoryRoot 'local/signing'

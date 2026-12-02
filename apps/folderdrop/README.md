@@ -1,21 +1,25 @@
-# FolderDrop – Hochladen mit Ordnerauswahl
+# FolderDrop — Upload with folder selection
 
-Für die Veröffentlichung vorbereitete Version **0.2.1**, auf einer frischen Nextcloud 35.0.3 geprüft. Veröffentlichung und offizielles Signierungszertifikat stehen noch aus. Ergänzt den normalen Teilen-Dialog für öffentliche Ordnerlinks. Die frühere separate Foto-Eingang-Verwaltung ist entfernt.
+[Deutsche Anleitung](README.de.md)
 
-## Bedienung
+Prepared release **0.2.1**, validated on a fresh Nextcloud 35.0.3 instance. Publication and the official signing certificate are pending. FolderDrop extends the normal public-folder sharing dialog. The earlier separate upload-portal interface has been removed.
 
-1. In **Dateien** als Eigentümer einen Ordner öffnen bzw. dessen **Teilen**-Seitenleiste aufrufen.
-2. Einen öffentlichen Link erstellen oder einen vorhandenen Link bearbeiten. Im Berechtigungsmenü **Benutzerdefinierte Berechtigungen** öffnen.
-3. Unter **Erweiterte Einstellungen** den Haken **Hochladen mit Ordnerauswahl** setzen und **Freigabe aktualisieren** klicken.
-4. Erst nach erfolgreichem Speichern den normalen Link `/s/…` weitergeben. Bei Bedarf vorher das native Passwort und Ablaufdatum setzen.
+## Usage
 
-Die Option setzt die Freigabe auf ausschließlich **Erstellen (4)**. Gäste sehen die Ordnerstruktur innerhalb dieser Freigabe, öffnen Unterordner und laden direkt in den jeweils geöffneten Ordner hoch. Vorhandene Dateien, Vorschauen, Downloads und Dateizahlen werden nicht angezeigt. Auch der Startordner ist ein Upload-Ziel. Neue Unterordner erscheinen automatisch.
+1. As the folder owner, open its **Sharing** sidebar in **Files**.
+2. Create a public link or choose **Customize link** from an existing link's actions.
+3. Under **Advanced settings**, enable **Upload with folder selection** and select **Update share**.
+4. Wait for successful saving before distributing the normal `/s/…` link. Set a native password and expiration date first if needed.
 
-Der Haken steht unmittelbar bei den erweiterten Freigabeeinstellungen, vor „Benutzerdefinierte Berechtigungen“. Die vier eingebauten Standardrechte bleiben Nextcloud-eigene Rechte. Das ist eine Erweiterung über die Sharing-Schnittstelle, ohne Änderung am Nextcloud-Core.
+The option sets exactly **CREATE (4)**. Guests see the folder structure within the share, open subfolders and upload into the current folder. Existing files, previews, downloads and file counts are not displayed. The root folder is also an upload destination. New subfolders appear automatically.
 
-Zum Wechsel auf normale Lese-/Bearbeitungsrechte den Haken zuerst ausschalten. Ausschalten allein lässt „Nur hochladen“ bestehen; es vergibt keine Leserechte. Entfernen des normalen Links widerruft auch die Ordnerauswahl. Wird die App deaktiviert, bleibt der Link eine normale native Dateiablage.
+The checkbox appears with the advanced sharing settings, before **Custom permissions**. Nextcloud's four standard permission options remain native permissions. The app uses the sharing extension interface without patching core.
 
-## Installation und Aktualisierung im Testprojekt
+Turn the checkbox off before selecting normal read/edit permissions. Turning it off leaves the link upload-only. Deleting the native link also revokes folder selection. Disabling the app leaves a normal native file drop.
+
+## Installation and updates in the test project
+
+Run these commands from the repository root:
 
 ```powershell
 pwsh -File scripts/install-app.ps1
@@ -23,40 +27,40 @@ node scripts/verify-app.mjs
 pwsh -File scripts/package-app.ps1
 ```
 
-Das erste Kommando wird vom Projektverzeichnis aus ausgeführt. Es kopiert die App in den Docker-Container, entfernt gezielt alte Portaldateien, führt reguläre Nextcloud-Migrationen aus und startet Apache wegen dessen OPcache neu. Die Browserdatei ist bereits gebaut; Node/npm werden auf dem Nextcloud-Server nicht benötigt.
+Installation copies the app into the development container, removes specific obsolete portal files, runs normal Nextcloud migrations and restarts Apache to clear OPcache. The frontend is already built; the Nextcloud server does not require Node.js or npm. For isolated validation, use `node scripts/ci-app.mjs` instead of installing into the development instance.
 
-Frontend neu bauen, falls dessen Quelltext geändert wird:
+Rebuild after changing frontend source:
 
-```powershell
+```sh
 npm ci --prefix tools/folderdrop-ui
 npm run build --prefix tools/folderdrop-ui
 ```
 
-Buildquelle: `tools/folderdrop-ui/sharing.js`. Der Build legt zusätzlich die lesbare Quelle in `apps/folderdrop/src/sharing.js` ab. `package-lock.json` hält die Build-Abhängigkeiten fest. Das Laufzeitpaket enthält weder `node_modules` noch Zugangsdaten.
+The build source is `tools/folderdrop-ui/sharing.js`. A readable mirror is generated at `apps/folderdrop/src/sharing.js`. `package-lock.json` locks build dependencies. The runtime package contains neither `node_modules` nor credentials.
 
-## Technischer Aufbau
+## Architecture
 
-- `@nextcloud/sharing/ui` registriert eine eigene Web-Komponente in den erweiterten Einstellungen des nativen Editors. Ihr Save-Callback verwendet eine authentifizierte OCS-Route, die bestehende Freigaben mit `IManager` umstellt. Es werden keine weiteren öffentlichen Links erzeugt.
-- Das native Share-Attribut `folderdrop/enabled=true` kennzeichnet den Modus. `BeforeShareCreatedEvent` erzwingt beim direkten Anlegen damit CREATE. Die globale App-Middleware weist unvereinbare Änderungen über den nativen Share-API-Controller vor dem Speichern zurück. Nextcloud 35 bietet kein entsprechendes Before-Update-Share-Ereignis. Dieser Controllerbezug muss bei Hauptversionsupdates erneut geprüft werden.
-- Ein `IPublicShareTemplateProvider` liefert die Ordnerauswahl unter dem normalen `/s/{token}`. Nextcloud übernimmt davor die native Passwortabfrage. Das öffentliche JSON-Verzeichnis erweitert `PublicShareController` und überprüft dieselbe passwortgebundene Sitzung. Passwortänderung, Ablauf und Widerruf wirken dadurch auch auf die Ordner-API.
-- JSON enthält ausschließlich Namen und relative Pfade unmittelbarer Unterordner. Pfadsegmente mit Punkt-Präfix, Leersegmenten oder Rückwärtsschrägstrichen werden abgewiesen. Versteckte Ordner und fremde Eigentümer werden nicht angeboten. Dateien werden niemals als Ziele zurückgegeben.
-- Uploads laufen per PUT über **Nextcloud Public DAV**. Die App schreibt keine Uploads direkt ins Dateisystem. Nextcloud prüft Rechte, Quota, Zielpfad und Namenskollisionen. `If-None-Match: *` verhindert das Überschreiben.
+- `@nextcloud/sharing/ui` registers a web component in the native editor's advanced settings. Its save callback calls an authenticated OCS route, which updates the existing share through `IManager`. No additional public links are created.
+- The native `folderdrop/enabled=true` share attribute identifies the mode. `BeforeShareCreatedEvent` enforces CREATE when a link is created with this attribute. Global middleware guards PUT requests to the documented OCS share-update endpoint before persistence, using public request/share interfaces. It does not import or identify a private sharing controller.
+- An `IPublicShareTemplateProvider` renders folder selection at the normal `/s/{token}` URL after Nextcloud's native password gate. The JSON endpoint extends `PublicShareController` and checks the same password-bound session. Password changes, expiry and revocation also protect the folder endpoint.
+- JSON returns only names and relative paths of immediate subfolders. Empty, dot-prefixed and backslash-containing path segments are rejected. Hidden folders and folders owned by other users are not offered. Files are never returned as destinations.
+- Uploads use PUT through **Nextcloud Public DAV**. The app never writes guest uploads directly to storage. Nextcloud checks permissions, quota, paths and collisions. `If-None-Match: *` prevents replacement of an existing file.
 
-Die UI-Erweiterung wird nach dem nativen Speichern ausgeführt. Vor dem Weitergeben die erfolgreiche Umstellung abwarten. Bei einem Fehler erscheint eine Meldung; die vorherige Freigabeeinstellung kann dann noch gelten. Bereits aktivierte Upload-Freigaben werden durch die Middleware vor versehentlich hinzugefügtem READ geschützt.
+The extension's callback runs after the native save. Wait for successful completion before distributing a link. Errors are displayed; the previous native sharing settings may still apply after a failed first activation. Middleware protects already-enabled links against accidental READ permissions.
 
-## Rückbau der Version 0.1.x
+## Upgrading from 0.1.x
 
-Die Upgrade-Migration entfernt die bisherige Portal-Tabelle und widerruft ausschließlich die darin als app-erzeugt protokollierten Zusatzfreigaben, sofern Eigentümer und Knoten-ID übereinstimmen. Fehlschläge brechen die Migration ab. Fotos und andere native Freigaben werden nicht gelöscht. Alte `/apps/folderdrop/p/…`-Links und die frühere Verwaltungs-API sind anschließend nicht mehr verfügbar. Vorhandene Ordner lassen sich danach über den normalen Teilen-Dialog neu konfigurieren.
+The upgrade migration removes the old portal table and revokes only the recorded app-created child shares whose owner and node IDs still match. Errors abort the migration. Photos and unrelated native shares are not deleted. Old `/apps/folderdrop/p/…` URLs and the portal management API stop working. Configure existing folders through the normal sharing dialog afterwards.
 
-Die neue Version benötigt keine eigene Datenbanktabelle. Bei einer Deinstallation bleiben normale Freigaben mit CREATE bestehen; die App löscht keine von Nutzern angelegten Links.
+The current app needs no persistent table. Uninstalling leaves ordinary CREATE-only shares intact and does not delete user-created links.
 
-## Grenzen
+## Limits
 
-- Eigene Ordner, öffentliche Linkfreigaben und Nextcloud **35**. Keine Unterstützung für interne Gruppenfreigaben, fremde weitergeteilte Ordner oder Team-Folder-Berechtigungen zugesichert.
-- Alle angebotenen Unterordner innerhalb der Freigabe werden sichtbar. Für einen kleineren Bereich dessen Ordner direkt teilen. Versteckte Ordner werden in der Auswahl ausgeblendet; diese Ausblendung ist keine zusätzliche DAV-Zugriffsregel.
-- Datei-Uploads einzeln mit Fortschritt, Mehrfachauswahl und getrennten Erfolgs-/Fehlermeldungen. Kein Chunking, Wiederaufnehmen oder Upload ganzer lokaler Ordner. Es gelten die Webserver-/PHP-Uploadgrenzen.
-- Benutzeroberfläche deutsch; kein App-Store-Eintrag, keine Signatur und keine Zusage für andere Nextcloud-Versionen. Hetzner-Installation siehe `HETZNER.md` im Projekt.
+- Own folders, public links and Nextcloud **35**. Internal group shares, reshares of another user's folders and Team Folders are unsupported.
+- Offered subfolder names are visible within the shared root. Share a narrower root when needed. Hiding dot-prefixed folders in the picker does not add a DAV access restriction.
+- Multiple-file selection with individual PUT requests, progress and results. No chunking, resume or local directory upload. Webserver/PHP upload limits apply.
+- English source with German translations selected through Nextcloud's language settings. No issued certificate or App Store release yet. Other Nextcloud major versions and installation on Hetzner remain unverified.
 
-Prüfprotokoll: `APP-TESTERGEBNISSE.md` im Projekt. Lizenz: AGPL-3.0-or-later; die gebündelten Bibliotheken behalten ihre Lizenzhinweise.
+Historical browser validation is recorded in `APP_TEST_RESULTS.md` in the source repository. License: AGPL-3.0-or-later; bundled libraries retain their original license notices.
 
-Passwortregeln kommen von der jeweiligen Nextcloud. In der lokalen Testinstanz gelten mindestens 10 Zeichen; häufige oder als kompromittiert bekannte Passwörter werden abgelehnt. Kontakt: https://github.com/coreee7x/folderdrop/issues. Release-Ablauf: https://github.com/coreee7x/folderdrop/blob/main/docs/RELEASING.md.
+Passwords follow the instance's policy. The local test instance requires at least 10 characters and rejects common or compromised passwords. Contact: https://github.com/coreee7x/folderdrop/issues. Release process: https://github.com/coreee7x/folderdrop/blob/main/docs/RELEASING.md.

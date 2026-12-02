@@ -1,51 +1,53 @@
 # FolderDrop
 
-**Ordner auswählen und Dateien hochladen, ohne vorhandene Dateien zu sehen.**
+**Choose a folder and upload files without seeing existing files.**
 
-FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud um **Hochladen mit Ordnerauswahl**. Der öffentliche Link bleibt derselbe. Gäste öffnen vorhandene Unterordner und laden direkt in das gewählte Ziel hoch. Die Freigabe behält ausschließlich Erstellen-Recht; vorhandene Dateien, Vorschauen und Downloads bleiben verborgen.
+FolderDrop adds **Upload with folder selection** to Nextcloud's native sharing dialog. The public link stays the same. Guests browse existing subfolders and upload directly to their chosen destination. The link keeps CREATE-only permissions; existing files, previews and downloads remain inaccessible.
 
-## Funktionen
+## Features
 
-- Erweiterung der nativen Freigabeeinstellungen, ohne Nextcloud-Core-Patch.
-- Ordnernavigation mit Pfadnavigation und Mehrfach-Dateiauswahl.
-- Native Passwörter, Ablaufdatum und Link-Widerruf.
-- Upload über Nextcloud Public DAV, Fortschritt und getrennte Rückmeldungen pro Datei.
-- Keine Telemetrie, keine externe Upload-Plattform, keine zusätzliche Datenbanktabelle.
+- Extends native sharing settings without patching Nextcloud core.
+- Folder navigation, breadcrumbs and multiple-file selection.
+- Native passwords, expiration dates and link revocation.
+- Nextcloud Public DAV uploads with progress and a result for each file.
+- No telemetry, external upload platform or additional database table.
 
-## Voraussetzungen und Status
+## Requirements and status
 
-Vorbereitete Version **0.2.1**, Nextcloud **35**, PHP **8.3+**. Die Sharing-Oberfläche ist derzeit deutsch. Die Veröffentlichung und das von Nextcloud ausgestellte Signierungszertifikat stehen noch aus; dies ist keine bereits im App Store verfügbare Version.
+Prepared version **0.2.1**, Nextcloud **35**, PHP **8.3+**. English is the source language; German interface translations follow Nextcloud's language settings. A [German user guide](apps/folderdrop/README.de.md) is included. Publication and the certificate issued by Nextcloud are pending; this version is not yet available in the App Store.
 
-Eigene Ordner und öffentliche Links werden unterstützt. Für Team Folders und weitergeteilte fremde Ordner gibt es keine Unterstützung. Uploads erfolgen ohne Chunking oder Wiederaufnahme. Vor dem Verteilen eines Links die erfolgreiche Speicherung abwarten.
+Public links to folders owned by the contributor are supported. Team Folders and reshares of another user's folders are not supported. Uploads do not use chunking or resume. Wait for successful saving before distributing a link.
 
-## Verwendung
+## Usage
 
-**Dateien → eigenen Ordner teilen → öffentlichen Link bearbeiten → Benutzerdefinierte Berechtigungen → Erweiterte Einstellungen → Hochladen mit Ordnerauswahl → Freigabe aktualisieren.**
+**Files → share your folder → Customize link → Advanced settings → Upload with folder selection → Update share.**
 
-Passwort und Ablaufdatum im selben nativen Dialog setzen. Die Passwortregeln stammen von der jeweiligen Nextcloud; in der lokalen Testinstanz gelten mindestens 10 Zeichen. Ein Ausschalten der Option allein fügt kein Leserecht hinzu.
+Set the password and expiration date in the same native dialog. Password rules come from the Nextcloud instance; the local test instance requires at least 10 characters. Turning the option off does not add READ permission.
 
-[Bedienung](apps/folderdrop/README.md) · [Administration und Installation](docs/ADMIN.md) · [Sicherheit und Datenschutz](SECURITY.md)
+[User guide](apps/folderdrop/README.md) · [Administration and installation](docs/ADMIN.md) · [Security and privacy](SECURITY.md)
 
-## Entwicklung und Prüfung
+## Development and validation
 
 ```sh
 npm ci --prefix tools/folderdrop-ui
 npm run build --prefix tools/folderdrop-ui
+npm test --prefix tools/folderdrop-ui
+node scripts/test-php.mjs
 node scripts/check-release.mjs
 node scripts/ci-app.mjs
 node scripts/package-app.mjs --unsigned
 ```
 
-Node.js 22+ und Docker Compose sind für Entwicklung und Tests erforderlich. Der Nextcloud-Server benötigt keinen Node.js-Prozess. Der Integrationstest erstellt eine getrennte frische Instanz mit synthetischen Testdateien; das Entwicklungsarchiv wird nicht verwendet. Danach werden Testcontainer gestoppt; Volumes bleiben für Nachprüfungen erhalten.
+Development and tests require Node.js 22+ and Docker Compose. The Nextcloud server does not need a Node.js process. Integration tests create a separate fresh instance with synthetic fixtures and do not use the development photo archive. Test containers are stopped afterwards; volumes remain available for inspection.
 
-[Mitwirken](CONTRIBUTING.md) · [Ausgeführte Release-Prüfungen](docs/VALIDATION.md) · [Release und App Store](docs/RELEASING.md)
+[Contributing](CONTRIBUTING.md) · [Executed release checks](docs/VALIDATION.md) · [Releases and the App Store](docs/RELEASING.md)
 
-## Lokale FotoCloud-Testumgebung
+## Local photo-cloud test environment
 
-Dieses Repository enthält zusätzlich den bisherigen Docker-Testaufbau mit MariaDB, Redis, Cron und Memories. Dessen ursprüngliche Anleitung und Prüfberichte bleiben verfügbar: [lokaler Testaufbau](docs/LOCAL_TEST_SETUP.md), [Stack-Prüfungen](TESTERGEBNISSE.md), [frühere App-Prüfungen](APP-TESTERGEBNISSE.md). Zugangsdaten, Testdateien, Backups, Archive und private Signierschlüssel sind von Git ausgeschlossen.
+This repository also includes the original Docker test stack with MariaDB, Redis, cron and Memories. Its setup and historical reports are available in [local setup](docs/LOCAL_TEST_SETUP.md), [stack test results](TEST_RESULTS.md) and [earlier app test results](APP_TEST_RESULTS.md). Credentials, fixtures, backups, archives and private signing keys are excluded from Git.
 
-Für Hetzner Storage Share muss die Installation über den App Store möglich sein und die Instanzversion passen; eine private Installation ist bislang nicht bestätigt. [Hetzner-Prüfung](HETZNER.md)
+Hetzner Storage Share requires a supported installation method and a compatible instance version. Private installation has not been confirmed. See the [Hetzner assessment](HETZNER.md).
 
-## Lizenz und Kontakt
+## License and contact
 
-[AGPL-3.0-or-later](LICENSE). Gebündelte Bibliotheken behalten ihre [Lizenzhinweise](apps/folderdrop/THIRD_PARTY_NOTICES.md). Fehler und Fragen: https://github.com/coreee7x/folderdrop/issues. Der Code und die Dokumentation wurden mit Codex-Unterstützung entwickelt; die öffentliche Einreichung und persönliche Prüfung liegen beim Maintainer.
+[AGPL-3.0-or-later](LICENSE). Bundled libraries retain their [license notices](apps/folderdrop/THIRD_PARTY_NOTICES.md). Issues and questions: https://github.com/coreee7x/folderdrop/issues. Code and documentation were developed with Codex assistance. The maintainer remains responsible for personal review and public submissions.

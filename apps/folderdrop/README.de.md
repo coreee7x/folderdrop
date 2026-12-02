@@ -1,0 +1,31 @@
+# FolderDrop — Hochladen mit Ordnerauswahl
+
+[English documentation](README.md)
+
+FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud. Gäste können einen vorhandenen Unterordner auswählen und Dateien hochladen. Vorhandene Dateien, Vorschauen und Downloads bleiben verborgen. Unterstützt werden Nextcloud 35 und PHP ab 8.3.
+
+## Bedienung
+
+1. Öffne als Eigentümer eines Ordners dessen **Teilen**-Seitenleiste in **Dateien**.
+2. Erstelle einen öffentlichen Link oder wähle bei einem vorhandenen Link **Freigabelink anpassen**.
+3. Aktiviere unter **Erweiterte Einstellungen** die Option **Hochladen mit Ordnerauswahl** und klicke auf **Freigabe aktualisieren**.
+4. Warte auf die erfolgreiche Speicherung und verteile anschließend den normalen Link. Passwort und Ablaufdatum kannst du im selben Nextcloud-Dialog setzen.
+
+Die Option setzt genau das Recht **Erstellen (4)**. Gäste sehen nur Ordnernamen innerhalb der Freigabe und laden in den geöffneten Ordner hoch. Der Startordner ist ebenfalls ein Upload-Ziel. Neue Unterordner erscheinen automatisch. Es entstehen keine zusätzlichen öffentlichen Links.
+
+Schalte die Option aus, bevor du andere native Berechtigungen auswählst. Das Ausschalten allein lässt den Link auf „Nur hochladen“ stehen. Das Löschen des normalen Links widerruft auch die Ordnerauswahl. Ohne aktivierte App bleibt die native Dateiablage mit Erstellen-Recht erhalten.
+
+## Sprache
+
+Englisch ist die Quellsprache. Die App verwendet Nextclouds Sprachwahl. Bei deutscher Kontosprache beziehungsweise deutscher Browsersprache für anonyme Gäste erscheinen die deutschen Übersetzungen. Für nicht übersetzte Sprachen dienen die englischen Texte als Rückfall.
+
+## Datenschutz und Grenzen
+
+- Nur öffentliche Links eigener Ordner werden unterstützt. Team Folders und weitergeteilte fremde Ordner sind nicht unterstützt.
+- Gäste sehen die angebotenen Ordnernamen. Teile einen engeren Startordner, wenn nur ein Teil des Archivs sichtbar sein soll.
+- Punkt-Ordner werden in der Auswahl verborgen. Das ist keine zusätzliche WebDAV-Zugriffsregel.
+- Native Passwörter, Ablaufdatum, Widerruf, Quoten und Upload-Grenzen gelten weiterhin. Die Passwortregeln legt die jeweilige Nextcloud fest.
+- Mehrere Dateien werden einzeln mit Fortschritt und eigener Rückmeldung übertragen. Es gibt keine Upload-Chunks, Wiederaufnahme oder Übertragung ganzer lokaler Ordner.
+- Es gibt keine Telemetrie und keinen externen Upload-Dienst.
+
+Die Veröffentlichung im App Store und das offizielle Signierungszertifikat stehen noch aus. Installations- und Entwickleranleitung: [English README](README.md). Kontakt: https://github.com/coreee7x/folderdrop/issues. Vertrauliche Sicherheitsmeldungen: [SECURITY.md](SECURITY.md).
