@@ -19,6 +19,7 @@ const port = new URL(base).port
 const guest = `http://folderdrop-guest.localhost:${port}`
 writeFileSync(join(root, 'local/review-context.json'), JSON.stringify({
   project: process.env.FOLDERDROP_COMPOSE_PROJECT,
+  nextcloudVersion: process.env.FOLDERDROP_NEXTCLOUD_VERSION,
   environmentFile: process.env.FOLDERDROP_ENV_FILE,
   composeFile: process.env.FOLDERDROP_COMPOSE_FILE,
   port, fixture, shareId: publicShare.id, protectedShareId: protectedShare.id,

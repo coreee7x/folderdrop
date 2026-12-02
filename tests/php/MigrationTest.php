@@ -35,7 +35,7 @@ final class MigrationTest extends FolderDropTestCase {
         $schema = $this->createStub(ISchemaWrapper::class);
         $schema->method('hasTable')->willReturn(false);
         $table = new Table('folderdrop_portals');
-        $schema->method('createTable')->willReturn(new \OC\DB\Schema\Table($table));
+        $schema->method('createTable')->willReturn(class_exists(\OC\DB\Schema\Table::class) ? new \OC\DB\Schema\Table($table) : $table);
         $migration = new Version0001Date20261201000000();
         self::assertSame($schema, $migration->changeSchema($this->createStub(IOutput::class), fn() => $schema, []));
         self::assertSame(['token_hash', 'owner_uid', 'payload'], array_keys($table->getColumns()));

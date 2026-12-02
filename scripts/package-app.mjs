@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash, createPrivateKey, X509Certificate } from 'node:crypto';
 import { app, version } from './check-release.mjs';
+import { nextcloudImage, testedVersions } from './nextcloud-version.mjs';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const arguments_ = process.argv.slice(2);
 const unsigned = arguments_.includes('--unsigned');
@@ -28,10 +29,13 @@ if (!unsigned) {
   const privateKey = createPrivateKey(readFileSync(resolve(key)));
   if (!issued.subject.split('\n').includes('CN=folderdrop') || !issued.checkPrivateKey(privateKey)) throw new Error('Issued app certificate does not match the app ID and key');
   if (issued.checkIssued(issued)) throw new Error('Self-signed test certificates are not accepted');
-  const container = ['run', '--rm', '--network=none', '-i', '--entrypoint', 'php', '--mount', `type=bind,source=${stagedApp},target=/app`, '--mount', `type=bind,source=${resolve(certificate)},target=/certificate,readonly`, 'nextcloud:35.0.3-apache', '/usr/src/nextcloud/occ'];
+  const container = ['run', '--rm', '--network=none', '-i', '--entrypoint', 'php', '--mount', `type=bind,source=${stagedApp},target=/app`, '--mount', `type=bind,source=${resolve(certificate)},target=/certificate,readonly`, nextcloudImage, '/usr/src/nextcloud/occ'];
   // Signing is isolated from the running Nextcloud. The private key is provided on stdin only.
   execFileSync('docker', [...container, 'integrity:sign-app', '--privateKey=php://stdin', '--certificate=/certificate', '--path=/app'], { cwd: root, input: readFileSync(resolve(key)), stdio: ['pipe', 'pipe', 'pipe'] });
-  execFileSync('docker', [...container, 'integrity:check-app', '--path=/app', 'folderdrop'], { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] });
+  for (const checkedVersion of testedVersions) {
+    execFileSync('docker', ['run', '--rm', '--network=none', '--entrypoint', 'php', '--mount', `type=bind,source=${stagedApp},target=/app,readonly`, `nextcloud:${checkedVersion}-apache`, '/usr/src/nextcloud/occ', 'integrity:check-app', '--path=/app', 'folderdrop'], { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] });
+    console.log(`Native integrity check passed on Nextcloud ${checkedVersion}.`);
+  }
 }
 const fileName = `folderdrop-${version}${unsigned ? '-unsigned' : ''}.tar.gz`;
 const archive = join(root, 'dist', fileName);

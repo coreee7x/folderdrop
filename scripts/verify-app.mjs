@@ -225,7 +225,7 @@ try {
         const disabled = await request(folders(share));
         check(disabled.status === 404, `Disabled app folder API: HTTP ${disabled.status}, ${disabled.headers.get('content-type')}`);
         const html = await request(page(share));
-        check(html.status === 200 && !html.body.toString().includes('id="folderdrop-public"'), 'Native file drop did not replace the picker');
+        check(html.status === 200 && !html.body.toString().includes('id="folderdrop-public"'), `Native file drop did not replace the picker: HTTP ${html.status}`);
         check(Number((await getShare(share.id)).permissions) === 4, 'Disabling changed native permissions');
         check((await request(publicDav(share, 'while-disabled.txt'), { method: 'PUT', body: 'SYNTHETIC DISABLED-APP FIXTURE' })).status === 201, 'Native upload stopped working');
         check((await request(publicDav(share, '2026/SummerCamp/private-photo.jpg'))).status >= 400, 'Disabled app exposed a file');
@@ -254,6 +254,6 @@ try {
   for (const id of ids) { try { await ocs(`${sharesApi}/${id}`, { user: users.archiv, method: 'DELETE' }); } catch (e) { console.error('Cleanup share:', e.message); } }
   await dav(users.archiv, fixture, 'DELETE');
   mkdirSync(join(root, 'local'), { recursive: true });
-  writeFileSync(process.env.FOLDERDROP_RESULTS_FILE || join(root, 'local', 'app-test-results.json'), JSON.stringify({ at: new Date().toISOString(), fixture, results }, null, 2));
+  writeFileSync(process.env.FOLDERDROP_RESULTS_FILE || join(root, 'local', 'app-test-results.json'), JSON.stringify({ at: new Date().toISOString(), nextcloudVersion: process.env.FOLDERDROP_NEXTCLOUD_VERSION, fixture, results }, null, 2));
 }
 const failed = results.filter(r => r.status !== 'passed'); console.log(`${results.length - failed.length}/${results.length} app checks passed.`); if (failed.length) process.exitCode = 1;

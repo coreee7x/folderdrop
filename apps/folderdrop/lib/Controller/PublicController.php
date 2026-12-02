@@ -31,7 +31,10 @@ class PublicController extends PublicShareController {
         } catch (\Exception) { return false; }
     }
     protected function getPasswordHash(): ?string { return $this->share?->getPassword(); }
-    protected function isPasswordProtected(): bool { return $this->share?->isPasswordProtected() ?? true; }
+    protected function isPasswordProtected(): bool {
+        $hash = $this->getPasswordHash();
+        return $this->share === null || ($hash !== null && $hash !== '');
+    }
     #[PublicPage]
     #[NoCSRFRequired]
     #[AnonRateLimit(limit: 120, period: 60)]

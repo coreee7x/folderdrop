@@ -13,7 +13,7 @@ for (const required of ['COPYING', 'CHANGELOG.md', 'README.md', 'README.de.md', 
 const xml = readFileSync(join(app, 'appinfo/info.xml'), 'utf8');
 assert(xml.includes('<licence>AGPL-3.0-or-later</licence>'));
 assert(xml.includes('<bugs>https://github.com/coreee7x/folderdrop/issues</bugs>'));
-assert(xml.includes('<nextcloud min-version="35" max-version="35"/>'));
+assert(xml.includes('<nextcloud min-version="34" max-version="35"/>'));
 assert.equal(readFileSync(join(app, 'src/sharing.js'), 'utf8'), readFileSync(join(root, 'tools/folderdrop-ui/sharing.js'), 'utf8'), 'Rebuild the frontend before packaging');
 for (const path of walk(app)) {
   assert(!/\.(?:key|pem|pfx|p12|sql|zip)$/.test(path), `Unexpected release file: ${path}`);

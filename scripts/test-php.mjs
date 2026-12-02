@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
+import { nextcloudImage, nextcloudVersion } from './nextcloud-version.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const tool = JSON.parse(readFileSync(join(root, 'tools/phpunit.json'), 'utf8'))
@@ -25,5 +26,5 @@ execFileSync('docker', ['run', '--rm', '--network=none', '--entrypoint', 'php',
   '--mount', `type=bind,source=${join(root, 'tests/php')},target=/tests,readonly`,
   '--mount', `type=bind,source=${phar},target=/phpunit.phar,readonly`,
   '--mount', `type=bind,source=${join(root, 'local/test-reports')},target=/reports`,
-  'nextcloud:35.0.3-apache', '/phpunit.phar', '--configuration', '/tests/phpunit.xml',
-  '--do-not-record-test-run-history', '--display-phpunit-deprecations', '--display-phpunit-notices', '--log-junit', '/reports/phpunit.xml'], { cwd: root, stdio: 'inherit' })
+  nextcloudImage, '/phpunit.phar', '--configuration', '/tests/phpunit.xml',
+  '--do-not-record-test-run-history', '--display-phpunit-deprecations', '--display-phpunit-notices', '--log-junit', `/reports/phpunit-${nextcloudVersion}.xml`], { cwd: root, stdio: 'inherit' })

@@ -62,7 +62,7 @@ try {
     $missing = $create($folder, 'archiv', 'Previously revoked link');
     $manager->deleteShare($missing);
 
-    // Test setup uses the same NC35 schema adapter as the native migration runner.
+    // Test setup uses the server's schema adapter, as the native migration runner does.
     $connection = Server::get(\OC\DB\Connection::class);
     $schema = new \OC\DB\SchemaWrapper($connection, $db->createSchema());
     (new Version0001Date20261201000000())->changeSchema($output, static fn() => $schema, []);

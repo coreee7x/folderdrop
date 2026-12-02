@@ -82,10 +82,18 @@ final class PublicControllerTest extends FolderDropTestCase {
 
     public function testNativeAuthenticationRequiresTheCurrentPasswordHash(): void {
         $share = $this->share();
-        $share->method('isPasswordProtected')->willReturn(true);
         $share->method('getPassword')->willReturn('current-hash');
         self::assertFalse($this->controller($share)->isAuthenticated());
         self::assertFalse($this->controller($share, tokens: ['synthetic-token' => 'old-hash'])->isAuthenticated());
         self::assertTrue($this->controller($share, tokens: ['synthetic-token' => 'current-hash'])->isAuthenticated());
+    }
+
+    public static function absentPasswords(): array { return [[null], ['']]; }
+
+    #[DataProvider('absentPasswords')]
+    public function testSharesWithoutPasswordDoNotRequireASession(?string $hash): void {
+        $share = $this->share();
+        $share->method('getPassword')->willReturn($hash);
+        self::assertTrue($this->controller($share)->isAuthenticated());
     }
 }

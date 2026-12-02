@@ -6,11 +6,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
+import { nextcloudImage } from './nextcloud-version.mjs';
 const manifest = JSON.parse(readFileSync('dist/release-manifest.json', 'utf8'));
 const archive = 'dist/' + manifest.fileName;
 const directory = resolve('local/certificate-test-fixtures');
 mkdirSync(directory, { recursive: true });
-const fixtures = JSON.parse(execFileSync('docker', ['run', '--rm', '--network=none', '--entrypoint', 'php', '--mount', `type=bind,source=${resolve('tests/certificates.php')},target=/fixtures.php,readonly`, 'nextcloud:35.0.3-apache', '/fixtures.php'], { encoding: 'utf8' }));
+const fixtures = JSON.parse(execFileSync('docker', ['run', '--rm', '--network=none', '--entrypoint', 'php', '--mount', `type=bind,source=${resolve('tests/certificates.php')},target=/fixtures.php,readonly`, nextcloudImage, '/fixtures.php'], { encoding: 'utf8' }));
 const fixtureKey = join(directory, 'synthetic.key'), fixtureCertificate = join(directory, 'untrusted.crt'), fixtureSelfSigned = join(directory, 'self-signed.crt');
 writeFileSync(fixtureKey, fixtures.private, { mode: 0o600 });
 writeFileSync(fixtureCertificate, fixtures.certificate);
@@ -26,7 +27,7 @@ test('archive SHA256 matches the release manifest', () => {
 });
 test('unsigned test archives cannot be submitted to the Store', () => {
   assert.equal(manifest.signed, false);
-  const run = spawnSync(process.execPath, ['scripts/submit-app.mjs','--key','not-used.key','--certificate','not-used.crt','--download','https://github.com/coreee7x/folderdrop/releases/download/v0.2.1/folderdrop-0.2.1.tar.gz'], {encoding:'utf8'});
+  const run = spawnSync(process.execPath, ['scripts/submit-app.mjs','--key','not-used.key','--certificate','not-used.crt','--download',`https://github.com/coreee7x/folderdrop/releases/download/v${manifest.version}/folderdrop-${manifest.version}.tar.gz`], {encoding:'utf8'});
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /Only a signed release may be submitted/);
 });
@@ -49,7 +50,7 @@ test('an untrusted issuer cannot produce a releasable signed archive', () => {
   assert.equal(created.length, 1);
   const staged = resolve('local/releases', created[0], 'folderdrop');
   assert.ok(existsSync(join(staged, 'appinfo/signature.json')), 'Native signing did not reach signature generation');
-  const checked = spawnSync('docker', ['run', '--rm', '--network=none', '--entrypoint', 'php', '--mount', `type=bind,source=${staged},target=/app,readonly`, 'nextcloud:35.0.3-apache', '/usr/src/nextcloud/occ', 'integrity:check-app', '--path=/app', 'folderdrop'], { encoding: 'utf8' });
+  const checked = spawnSync('docker', ['run', '--rm', '--network=none', '--entrypoint', 'php', '--mount', `type=bind,source=${staged},target=/app,readonly`, nextcloudImage, '/usr/src/nextcloud/occ', 'integrity:check-app', '--path=/app', 'folderdrop'], { encoding: 'utf8' });
   assert.notEqual(checked.status, 0);
   assert.match(checked.stdout + checked.stderr, /certificate|signature|EXCEPTION/i);
   assert.equal(readFileSync('dist/release-manifest.json', 'utf8'), manifestBefore, 'Rejected signing changed the release manifest');

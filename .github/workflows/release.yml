@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag, e.g. v0.2.1
+        description: Existing version tag, e.g. v0.2.2
         type: string
         required: true
 permissions:
@@ -40,9 +40,13 @@ jobs:
       - run: npm ci --prefix tools/folderdrop-ui
       - run: npm run build --prefix tools/folderdrop-ui
       - run: npm test --prefix tools/folderdrop-ui
-      - run: node scripts/test-php.mjs
       - run: node scripts/check-release.mjs
-      - run: node scripts/ci-app.mjs
+      - name: Validate both supported Nextcloud versions
+        run: |
+          for nextcloud_version in 34.0.6 35.0.3; do
+            FOLDERDROP_NEXTCLOUD_VERSION="$nextcloud_version" node scripts/test-php.mjs
+            FOLDERDROP_NEXTCLOUD_VERSION="$nextcloud_version" node scripts/ci-app.mjs
+          done
       - name: Sign and validate release package
         run: node scripts/package-app.mjs --key "$RUNNER_TEMP/folderdrop.key" --certificate "$RUNNER_TEMP/folderdrop.crt"
       - name: Create reviewable GitHub release draft

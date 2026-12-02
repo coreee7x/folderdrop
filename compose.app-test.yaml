@@ -16,7 +16,7 @@ services:
       interval: 3s
       retries: 50
   app:
-    image: nextcloud:35.0.3-apache
+    image: ${FOLDERDROP_NEXTCLOUD_IMAGE:-nextcloud:35.0.3-apache}
     ports:
       - '127.0.0.1:${HTTP_PORT:?Test port required}:80'
     volumes:

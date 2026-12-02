@@ -8,8 +8,14 @@ permissions:
   contents: read
 jobs:
   validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        nextcloud: ['34.0.6', '35.0.3']
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FOLDERDROP_NEXTCLOUD_VERSION: ${{ matrix.nextcloud }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,18 +32,18 @@ jobs:
       - run: node scripts/check-git-secrets.mjs
       - name: PHP syntax and official App Store schema
         run: |
-          docker run --rm --entrypoint sh -v "$PWD:/workspace:ro" nextcloud:35.0.3-apache -c 'find /workspace/apps/folderdrop -name "*.php" -print0 | xargs -0 -n1 php -l && php /workspace/scripts/check-app.php /workspace/apps/folderdrop /workspace/tools/schema/info.xsd'
+          docker run --rm --network=none --entrypoint sh -v "$PWD:/workspace:ro" "nextcloud:${FOLDERDROP_NEXTCLOUD_VERSION}-apache" -c 'find /workspace/apps/folderdrop -name "*.php" -print0 | xargs -0 -n1 php -l && php /workspace/scripts/check-app.php /workspace/apps/folderdrop /workspace/tools/schema/info.xsd'
       - run: node scripts/ci-app.mjs
       - run: node scripts/package-app.mjs --unsigned
       - run: node --test scripts/test-release.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: folderdrop-validation
+          name: folderdrop-validation-${{ matrix.nextcloud }}
           path: |
             dist/*-unsigned.tar.gz
             dist/*.sha256
-            local/app-ci-results.json
-            local/test-reports/phpunit.xml
+            local/app-ci-results-*.json
+            local/test-reports/phpunit-*.xml
           if-no-files-found: warn
           retention-days: 7
