@@ -1,6 +1,6 @@
 # Publishing FolderDrop
 
-Prepared update **0.2.5**, dated **2026-12-04**, supports public links created by authorized recipients of regular user/group folder shares. See [VALIDATION.md](VALIDATION.md) for test evidence and publication status. The previously published 0.2.4 archive and all other published assets remain immutable.
+Current release **0.2.5**, published on **2026-12-04**, supports public links created by authorized recipients of regular user/group folder shares. The [GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.5) and stable App Store release are published for Nextcloud 34 and 35. See [VALIDATION.md](VALIDATION.md) for test evidence, the package checksum and publication checks. The previously published 0.2.4 archive and all other published assets remain immutable.
 
 Version **0.2.2** was published on **2026-12-02** as a [GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.2) and in the [Nextcloud App Store](https://apps.nextcloud.com/apps/folderdrop), with stable releases for Nextcloud 34 and 35. The public download matches the locally tested signed archive. Installation on the user's Hetzner instance remains to be verified.
 
