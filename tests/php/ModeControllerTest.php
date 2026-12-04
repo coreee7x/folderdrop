@@ -37,7 +37,7 @@ final class ModeControllerTest extends FolderDropTestCase {
 
     public function testUnsupportedFolderIsRejectedInGerman(): void {
         $this->expectException(OCSBadRequestException::class);
-        $this->expectExceptionMessage('Die Ordnerauswahl ist nur für öffentliche Links eigener Ordner verfügbar.');
+        $this->expectExceptionMessage('Die Ordnerauswahl benötigt einen öffentlichen Ordnerlink sowie Lese-, Upload- und Weitergaberechte.');
         $this->controller($this->share(node: $this->folder(owner: 'bob')), language: 'de')->update('42', true);
     }
 
@@ -54,5 +54,11 @@ final class ModeControllerTest extends FolderDropTestCase {
         $controller = new ModeController('folderdrop', $this->request(), $manager, $this->createStub(IUserSession::class), $this->l10n());
         $this->expectException(OCSNotFoundException::class);
         $controller->update('42', true);
+    }
+
+    public function testRecipientCanEnableTheirOwnLinkToAnAuthorizedReceivedFolder(): void {
+        $this->mountForCreator($this->folder(owner: 'bob'));
+        $share = $this->share(node: $this->folder(owner: 'bob'), enabled: false);
+        self::assertSame(['enabled' => true, 'permissions' => 4], $this->controller($share)->update('42', true)->getData());
     }
 }

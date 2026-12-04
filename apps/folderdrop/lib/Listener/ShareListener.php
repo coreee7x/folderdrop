@@ -24,7 +24,7 @@ class ShareListener implements IEventListener {
         }
         if ($event instanceof BeforeShareCreatedEvent && ShareMode::enabled($event->getShare())) {
             if (!ShareMode::supported($event->getShare())) {
-                $event->setError($this->l->t('Folder selection is only available for your own folders and public links.'));
+                $event->setError($this->l->t('Folder selection requires a public folder link and permission to read, upload and reshare.'));
                 $event->stopPropagation();
                 return;
             }

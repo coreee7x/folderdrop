@@ -31,7 +31,7 @@ Pfadnavigation und Zielanzeige machen den gewählten Upload-Ordner sichtbar. Meh
 
 ## Voraussetzungen und Grenzen
 
-Nextcloud **34–35**, PHP **ab 8.3**, öffentliche Links eigener Ordner. Gäste sehen die Ordnernamen innerhalb der Freigabe. Vorhandene Dateien, Vorschauen und Downloads bleiben verborgen. Team Folders und weitergeteilte fremde Ordner sind nicht unterstützt. Es gibt keine Upload-Chunks, Wiederaufnahme oder Übertragung ganzer lokaler Ordner.
+Nextcloud **34–35**, PHP **ab 8.3**, öffentliche Links eigener Ordner oder über normale **Benutzer- und Gruppenfreigaben** erhaltener Ordner. Dafür werden Lese-, Erstellen- und Weitergaberechte benötigt. Gäste sehen die Ordnernamen innerhalb der Freigabe. Vorhandene Dateien, Vorschauen und Downloads bleiben verborgen. Team Folders sind nicht unterstützt. Es gibt keine Upload-Chunks, Wiederaufnahme oder Übertragung ganzer lokaler Ordner.
 
 Uploads bleiben auf deiner Nextcloud. Es gibt keinen externen Upload-Dienst und keine Telemetrie. Passwortregeln, Quoten und Größenlimits bestimmt deine Nextcloud.
 

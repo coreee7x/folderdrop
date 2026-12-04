@@ -56,4 +56,28 @@ final class ShareModeTest extends FolderDropTestCase {
         self::assertFalse(ShareMode::enabled($share));
         self::assertSame(4, $share->getPermissions());
     }
+
+    public function testReshareUsesTheCreatorsAuthorizedMount(): void {
+        $owned = $this->folder(owner: 'bob');
+        $received = $this->folder(owner: 'bob');
+        $this->mountForCreator($received);
+        $share = $this->share(node: $owned);
+        self::assertSame($received, ShareMode::sourceFolder($share));
+        self::assertTrue(ShareMode::active($share));
+    }
+
+    public static function deniedMountRights(): array {
+        return [[false, true, true], [true, false, true], [true, true, false]];
+    }
+
+    #[DataProvider('deniedMountRights')]
+    public function testReshareCannotBorrowTheOwnersBroaderRights(bool $read, bool $create, bool $reshare): void {
+        $this->mountForCreator($this->folder(owner: 'bob', readable: $read, creatable: $create, shareable: $reshare));
+        self::assertFalse(ShareMode::active($this->share(node: $this->folder(owner: 'bob'))));
+    }
+
+    public function testRevokedOrForeignMountIsRejected(): void {
+        $this->mountForCreator($this->folder(owner: 'charlie'));
+        self::assertFalse(ShareMode::supported($this->share(node: $this->folder(owner: 'bob'))));
+    }
 }

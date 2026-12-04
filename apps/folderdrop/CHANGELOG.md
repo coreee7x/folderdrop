@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5 — 2026-12-04
+
+- Allow public FolderDrop links on folders received through regular user or group shares when the link creator can read, create files and reshare.
+- Resolve received folders in the link creator's current filesystem, including subfolder rights, instead of borrowing the original owner's access. Recheck access for each folder listing.
+- Keep public links CREATE-only, preserve native password and expiration handling, and deny folder selection after group membership, upload or resharing rights are removed.
+- Clarify the English/German permission error and document the required recipient rights.
+
 ## 0.2.4 — 2026-12-03
 
 - Refresh English and German App Store descriptions with clearer use cases, setup steps and compatibility/privacy details.

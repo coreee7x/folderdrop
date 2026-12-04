@@ -1,21 +1,23 @@
-# Release validation — FolderDrop 0.2.4
+# Release validation — FolderDrop 0.2.5
 
-Published on **2026-12-03** for Nextcloud **34–35**, PHP **8.3+**. This release updates English/German Store metadata, screenshot URLs, user documentation and the repository presentation. PHP, JavaScript, CSS and locked dependencies are unchanged from the [published and tested 0.2.3 release](VALIDATION_0.2.3.md). No database migration or permission change is introduced.
+Prepared on **2026-12-04** for Nextcloud **34–35**, PHP **8.3+**. This patch supports public links created by recipients of regular user/group folder shares. The public link remains exactly CREATE (4); recipients need READ, CREATE and SHARE (21) on the received folder. No database migration or frontend dependency change is introduced.
 
-Six real screenshots were captured on the isolated Nextcloud 35.0.3 instance using a separate synthetic `Event photos` fixture. They show native setup, root folder selection and a selected destination in English and German. Images were visually checked and exclude browser chrome, share tokens, passwords and real user photos. The vector header is separate artwork, not a product screenshot. Image provenance is recorded in [images/README.md](images/README.md).
+## Permission checks
 
-The official App Store schema accepts the new metadata. Screenshot URLs use HTTPS, immutable version-tag paths and files below 2 MiB. The existing six archive/signing regression checks passed locally. The required Nextcloud 34.0.6/35.0.3 CI matrix runs the unchanged frontend, PHP and HTTP integration suites before publication. The release package must pass both native integrity checkers before upload.
+Persisted native shares resolve their node in the original owner's filesystem. FolderDrop now resolves received folders by node ID in the public link creator's current filesystem before accepting or listing them. Folder discovery never uses the original owner's broader view for a reshare. Each folder listing rechecks the received mount and its current rights, and only the link creator can manage the mode.
 
-The 0.2.3 package and its signatures remain unchanged. Version 0.2.4 is necessary because the Store reads descriptions and screenshot URLs from the signed app's `appinfo/info.xml`; the published 0.2.3 archive is not replaced. See the [official metadata documentation](https://nextcloudappstore.readthedocs.io/en/latest/developer.html#app-metadata).
+Fresh isolated Nextcloud **34.0.6** and **35.0.3** instances each passed **33 HTTP integration checks**. These include user and group recipients with only READ/CREATE/SHARE, links to received subfolders, anonymous nested uploads with byte verification, denied existing-file downloads, removal of group membership, removal of CREATE or SHARE rights, direct creation with the mode attribute, password changes, expiration, collisions, revocation and app disable/re-enable. Test stacks use synthetic data and separate volumes.
 
-## Release checks and publication
+Both official Nextcloud interface sets passed **63 PHP tests / 115 assertions**. The additional tests cover resolving the recipient mount, missing read/create/reshare rights, foreign mounts, child-folder filtering and access revoked between token validation and listing. The **22 frontend/translation tests** and **six archive/signing regression tests** passed locally.
 
-GitHub [validation run 46996130754](https://github.com/coreee7x/folderdrop/actions/runs/46996130754) passed on both 34.0.6 and 35.0.3 for source commit `da25354e772a18a8204e2a97df7beeebaa211caf`. Each matrix job passed the 22 frontend tests, 55 PHP tests, 27 HTTP integration checks, six package/signing regression tests, schema/syntax checks and staged-secret checks. The signed package also passed both native integrity checkers locally.
+## Live browser check
 
-Published archive: `folderdrop-0.2.4.tar.gz`, **201,554 bytes**, SHA-256 `2bfc3c5d42d5d024364e8b18446bdc9ac7f2ae4ea460629484327d9f965304a6`. The [GitHub release](https://github.com/coreee7x/folderdrop/releases/tag/v0.2.4) preserves the tested commit and signed bytes. An unauthenticated public download matched the local archive, and all four immutable screenshot URLs matched their local image bytes.
+On isolated Nextcloud **35.0.3**, an owner shared a new synthetic folder with a group using permissions 21. A different group member opened the native sharing sidebar, enabled **Hochladen mit Ordnerauswahl** on their own public link and saved successfully. An anonymous guest opened the link on a separate hostname, selected `Uploads` and uploaded a synthetic text file; the interface reported success. The existing private file was absent from the guest view. No real photos, accounts or development volumes were used.
 
-The Store accepted the signed release and lists 0.2.4 stable for both supported server versions. Its public `platform/35.0.0/apps.json` catalog returned the new English and German descriptions and all four screenshots. GitHub's About description, App Store website link, eight relevant topics and custom social preview were saved and visually verified.
+English source strings and German translations were updated together. The existing immutable 0.2.4 screenshot URLs are retained. Historical 0.2.4 publication evidence is in [VALIDATION_0.2.4.md](VALIDATION_0.2.4.md).
 
-At final verification, the Store's HTML page still rendered cached old description text and its `usercontent.apps.nextcloud.com` proxy returned `File not found` for the newly registered screenshots. Original HTTPS image URLs work. The upstream [proxy sync job](https://github.com/nextcloud/usercontent.apps.nextcloud.com/blob/master/sync.php) downloads screenshots from Store catalogs separately; its cache is outside this app repository's control. This records accepted metadata and a pending external presentation refresh, not successful visible Store image delivery. No duplicate release or replacement of published bytes was used to work around that delay.
+## Signed package
+
+The official App Store metadata schema and PHP syntax checks passed. The staged signed app passed the native integrity checker on both Nextcloud 34.0.6 and 35.0.3. Prepared archive: `folderdrop-0.2.5.tar.gz`, **202,564 bytes**, SHA-256 `bc78aa420d386cc5db419c22f82bf8056d6f8a0b9ddfbe011f4f5283fcb8c1d0`. Signing ran offline; private keys and test/development files are excluded from the archive.
 
 AI assistance remains disclosed; no human DCO sign-off is generated by the agent.

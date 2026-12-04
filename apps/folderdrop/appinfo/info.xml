@@ -31,7 +31,7 @@ Open your folder's sharing settings, choose **Customize link**, and enable **Upl
 
 ## Requirements and privacy
 
-Nextcloud 34–35 and PHP 8.3 or newer. Supports public links to folders you own. Folder names within the share are visible to guests; existing files are not. Team Folders, reshares of another user's folders, chunked uploads and resumable uploads are not supported.
+Nextcloud 34–35 and PHP 8.3 or newer. Supports public links to your own folders and folders received through regular user or group shares with permission to read, create files and reshare. Folder names within the share are visible to guests; existing files are not. Team Folders, chunked uploads and resumable uploads are not supported.
 
 Uploads stay on your Nextcloud through native Public DAV. No external upload service, telemetry or extra database table is required.]]></description>
   <description lang="de"><![CDATA[Sammle Fotos und Dateien im richtigen Ordner, ohne Gästen Zugriff auf vorhandene Dateien zu geben.
@@ -57,10 +57,10 @@ Für Veranstaltungsfotos, Bilder vom Pfadfinderlager, Vereinsunterlagen oder Pro
 
 ## Voraussetzungen und Datenschutz
 
-Nextcloud 34–35 und PHP ab 8.3. Unterstützt öffentliche Links eigener Ordner. Gäste sehen die Ordnernamen innerhalb der Freigabe, aber keine vorhandenen Dateien. Team Folders, weitergeteilte fremde Ordner, Upload-Chunks und wiederaufnehmbare Uploads werden nicht unterstützt.
+Nextcloud 34–35 und PHP ab 8.3. Unterstützt öffentliche Links eigener Ordner und über normale Benutzer- oder Gruppenfreigaben erhaltener Ordner mit Lese-, Erstellen- und Weitergaberechten. Gäste sehen die Ordnernamen innerhalb der Freigabe, aber keine vorhandenen Dateien. Team Folders, Upload-Chunks und wiederaufnehmbare Uploads werden nicht unterstützt.
 
 Uploads bleiben über natives Public DAV auf deiner Nextcloud. Es gibt keinen externen Upload-Dienst, keine Telemetrie und keine zusätzliche Datenbanktabelle.]]></description>
-  <version>0.2.4</version>
+  <version>0.2.5</version>
   <licence>AGPL-3.0-or-later</licence>
   <author homepage="https://github.com/coreee7x">coreee7x</author>
   <namespace>FolderDrop</namespace>

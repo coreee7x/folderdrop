@@ -39,7 +39,7 @@ final class RegistrationAndListenerTest extends FolderDropTestCase {
         $event = new BeforeShareCreatedEvent($this->share(node: $this->folder(owner: 'bob')));
         (new ShareListener($this->l10n('de')))->handle($event);
         self::assertTrue($event->isPropagationStopped());
-        self::assertSame('Die Ordnerauswahl ist nur für eigene Ordner und öffentliche Links verfügbar.', $event->getError());
+        self::assertSame('Die Ordnerauswahl benötigt einen öffentlichen Ordnerlink sowie Lese-, Upload- und Weitergaberechte.', $event->getError());
     }
 
     public function testOrdinaryCreationIsNotChanged(): void {

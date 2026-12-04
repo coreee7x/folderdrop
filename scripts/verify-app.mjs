@@ -14,6 +14,33 @@ async function mode(id, enabled, user = users.archiv) {
     user, method: 'PUT', headers: { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled }),
   });
 }
+async function withReceivedShare(group, run) {
+  check(process.env.FOLDERDROP_COMPOSE_PROJECT?.startsWith('folderdrop-ci-'), 'Recipient fixtures require an isolated CI project');
+  const groupId = `folderdrop-${Date.now()}`;
+  let internal;
+  const links = [];
+  try {
+    if (group) {
+      await ocs('cloud/groups', { method: 'POST', data: { groupid: groupId } });
+      await ocs(`cloud/users/${users.outsider[0]}/groups`, { method: 'POST', data: { groupid: groupId } });
+    }
+    internal = await ocs(sharesApi, { user: users.archiv, method: 'POST', data: {
+      path: '/' + fixture, shareType: group ? '1' : '0', shareWith: group ? groupId : users.outsider[0], permissions: '21',
+    } });
+    const createLink = async (extra = {}) => {
+      const link = await ocs(sharesApi, { user: users.outsider, method: 'POST', data: {
+        path: '/' + fixture, shareType: '3', permissions: '4', ...extra,
+      } });
+      links.push(link);
+      return link;
+    };
+    await run({ internal, createLink, groupId });
+  } finally {
+    for (const link of links) await request(`/ocs/v2.php/${sharesApi}/${link.id}?format=json`, { user: users.outsider, method: 'DELETE', headers: { 'OCS-APIRequest': 'true' } });
+    if (internal) await ocs(`${sharesApi}/${internal.id}`, { user: users.archiv, method: 'DELETE' });
+    if (group) await ocs(`cloud/groups/${groupId}`, { method: 'DELETE' });
+  }
+}
 const page = s => `/index.php/s/${s.token}`;
 async function getShare(id) {
   const data = await ocs(`${sharesApi}/${id}`, { user: users.archiv });
@@ -195,22 +222,79 @@ try {
     const proof = docker(['exec', '-T', '-u', 'www-data', 'app', 'php', '-r', 'require "/var/www/html/lib/base.php"; echo \\OCP\\Server::get(\\OCP\\IDBConnection::class)->tableExists("folderdrop_portals") ? "present" : "removed";'], { encoding: 'utf8' }); check(proof.trim() === 'removed', 'Legacy database table remains');
   });
   if (process.env.FOLDERDROP_COMPOSE_PROJECT?.startsWith('folderdrop-ci-')) {
-    await test('Files and reshares of another account cannot enable folder selection', async () => {
+    await test('Files and internal user shares cannot enable folder selection', async () => {
       const file = await ocs(sharesApi, { user: users.archiv, method: 'POST', data: { path: `/${fixture}/2026/SummerCamp/private-photo.jpg`, shareType: '3', permissions: '1' } });
       ids.add(file.id);
       check((await mode(file.id, true)).status === 400, 'A file share enabled folder selection');
       await ocs(`${sharesApi}/${file.id}`, { user: users.archiv, method: 'DELETE' }); ids.delete(file.id);
       const internal = await ocs(sharesApi, { user: users.archiv, method: 'POST', data: { path: '/' + fixture, shareType: '0', shareWith: users.outsider[0], permissions: '31' } });
       ids.add(internal.id);
-      let reshared;
       try {
-        reshared = await ocs(sharesApi, { user: users.outsider, method: 'POST', data: { path: '/' + fixture, shareType: '3', permissions: '4' } });
-        check((await mode(reshared.id, true, users.outsider)).status === 400, 'A reshare of another account enabled folder selection');
-        check((await request(folders(reshared))).status === 404, 'Unsupported reshare exposes folder listing');
+        check((await mode(internal.id, true)).status === 400, 'An internal share enabled a public-link-only mode');
       } finally {
-        if (reshared) await ocs(`${sharesApi}/${reshared.id}`, { user: users.outsider, method: 'DELETE' });
         await ocs(`${sharesApi}/${internal.id}`, { user: users.archiv, method: 'DELETE' }); ids.delete(internal.id);
       }
+    });
+    await test('Authorized user-share recipients can enable their own CREATE-only public link', async () => {
+      await withReceivedShare(false, async ({ createLink }) => {
+        const link = await createLink();
+        check((await mode(link.id, true, users.outsider)).status === 200, 'Recipient could not enable folder selection');
+        check((await view(link)).folders.some(folder => folder.name === '2026'), 'Recipient folder structure is missing');
+        check((await mode(link.id, false)).status === 403, 'Original owner managed a different link creator\'s mode');
+        const updated = await ocs(`${sharesApi}/${link.id}`, { user: users.outsider });
+        check(Number((Array.isArray(updated) ? updated[0] : updated).permissions) === 4, 'Recipient link gained extra permissions');
+      });
+    });
+    await test('Group-share recipients can select subfolders and upload without exposing existing files', async () => {
+      await withReceivedShare(true, async ({ createLink }) => {
+        const link = await createLink();
+        check((await mode(link.id, true, users.outsider)).status === 200, 'Group recipient could not enable folder selection');
+        const listing = await view(link, '2026/SummerCamp');
+        check(listing.folders.every(folder => !folder.name.includes('private-photo')), 'A received share exposed a file');
+        const bytes = 'SYNTHETIC GROUP RECIPIENT UPLOAD';
+        const uploaded = await request(publicDav(link, '2026/SummerCamp/group-recipient.txt'), { method: 'PUT', body: bytes, headers: { 'If-None-Match': '*' } });
+        check(uploaded.status === 201, `Group recipient upload HTTP ${uploaded.status}`);
+        check((await dav(users.archiv, `${fixture}/2026/SummerCamp/group-recipient.txt`)).body.toString() === bytes, 'Group upload reached the wrong destination');
+        check((await request(publicDav(link, '2026/SummerCamp/private-photo.jpg'))).status >= 400, 'A received link downloaded an existing file');
+        const nestedLink = await createLink({ path: `/${fixture}/2026` });
+        check((await mode(nestedLink.id, true, users.outsider)).status === 200, 'A received subfolder could not enable folder selection');
+        check((await view(nestedLink)).folders.some(folder => folder.name === 'SummerCamp'), 'Received subfolder mount was not resolved');
+      });
+    });
+    await test('Removing group membership revokes folder listing and native uploads', async () => {
+      await withReceivedShare(true, async ({ createLink, groupId }) => {
+        const link = await createLink();
+        check((await mode(link.id, true, users.outsider)).status === 200, 'Group link activation failed');
+        await ocs(`cloud/users/${users.outsider[0]}/groups`, { method: 'DELETE', data: { groupid: groupId } });
+        check((await request(folders(link))).status === 404, 'Removed group member still exposes folder names');
+        check((await request(publicDav(link, 'after-group-removal.txt'), { method: 'PUT', body: 'must be denied' })).status >= 400, 'Removed group member still accepts uploads');
+      });
+    });
+    await test('Removing upload rights from a group share prevents folder selection and uploads', async () => {
+      await withReceivedShare(true, async ({ internal, createLink }) => {
+        const link = await createLink();
+        check((await mode(link.id, true, users.outsider)).status === 200, 'Group link activation failed');
+        await ocs(`${sharesApi}/${internal.id}`, { user: users.archiv, method: 'PUT', data: { permissions: '17' } });
+        check((await request(folders(link))).status === 404, 'A read/share-only grant exposes upload folders');
+        check((await request(publicDav(link, 'after-upload-revocation.txt'), { method: 'PUT', body: 'must be denied' })).status >= 400, 'A read/share-only grant accepts uploads');
+        check((await mode(link.id, true, users.outsider)).status >= 400, 'Missing upload permission could be re-enabled');
+      });
+    });
+    await test('Direct creation with the mode attribute supports authorized group recipients', async () => {
+      await withReceivedShare(true, async ({ createLink }) => {
+        const link = await createLink({ attributes: attributes(true) });
+        check(Number(link.permissions) === 4, 'Direct recipient link has broader permissions');
+        check((await request(folders(link))).status === 200, 'Direct recipient creation did not activate folder selection');
+      });
+    });
+    await test('Removing reshare rights prevents folder selection', async () => {
+      await withReceivedShare(true, async ({ internal, createLink }) => {
+        const link = await createLink();
+        check((await mode(link.id, true, users.outsider)).status === 200, 'Group link activation failed');
+        await ocs(`${sharesApi}/${internal.id}`, { user: users.archiv, method: 'PUT', data: { permissions: '5' } });
+        check((await request(folders(link))).status === 404, 'A grant without reshare rights exposes folder names');
+        check((await mode(link.id, true, users.outsider)).status >= 400, 'Missing reshare permission could be re-enabled');
+      });
     });
     await test('Populated legacy migration revokes only matching recorded links and preserves file bytes', async () => {
       const output = docker(['exec', '-T', '-u', 'www-data', 'app', 'php', '/opt/folderdrop-tests/legacy-upgrade.php'], { encoding: 'utf8' });

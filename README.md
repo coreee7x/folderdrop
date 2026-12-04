@@ -49,7 +49,7 @@ Guests can navigate into subfolders or upload to the shared root. The current up
 ## Privacy and compatibility
 
 - **Nextcloud 34–35, PHP 8.3+.** Tested on Nextcloud 34.0.6 and 35.0.3.
-- Public links to **folders you own**. Team Folders and reshares of another user's folders are not supported.
+- Public links to your own folders or folders received through regular **user or group shares**, with permission to read, create files and reshare. Team Folders are not supported.
 - Guests can see **folder names** inside the share. Existing file names, contents, previews, downloads and file counts are not shown.
 - Uploads go to your own Nextcloud through native Public DAV. No external upload service or telemetry.
 - Files upload individually; chunking, resumable uploads and whole local-folder uploads are not supported.

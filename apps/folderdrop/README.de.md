@@ -6,7 +6,7 @@ FolderDrop ergänzt den normalen Teilen-Dialog von Nextcloud. Gäste können ein
 
 ## Bedienung
 
-1. Öffne als Eigentümer eines Ordners dessen **Teilen**-Seitenleiste in **Dateien**.
+1. Öffne die **Teilen**-Seitenleiste des Ordners in **Dateien**. Verwende einen eigenen Ordner oder einen über eine normale Benutzer-/Gruppenfreigabe erhaltenen Ordner mit Lese-, Erstellen- und Weitergaberechten.
 2. Erstelle einen öffentlichen Link oder wähle bei einem vorhandenen Link **Freigabelink anpassen**.
 3. Aktiviere unter **Erweiterte Einstellungen** die Option **Hochladen mit Ordnerauswahl** und klicke auf **Freigabe aktualisieren**.
 4. Warte auf die erfolgreiche Speicherung und verteile anschließend den normalen Link. Passwort und Ablaufdatum kannst du im selben Nextcloud-Dialog setzen.
@@ -23,7 +23,7 @@ Englisch ist die Quellsprache. Die App verwendet Nextclouds Sprachwahl. Bei deut
 
 ## Datenschutz und Grenzen
 
-- Nur öffentliche Links eigener Ordner werden unterstützt. Team Folders und weitergeteilte fremde Ordner sind nicht unterstützt.
+- Öffentliche Links eigener Ordner und über normale Benutzer-/Gruppenfreigaben erhaltener Ordner werden unterstützt. Dafür werden Lese-, Erstellen- und Weitergaberechte benötigt. Der öffentliche Link selbst bleibt auf **Erstellen** beschränkt. Entzogene oder reduzierte Empfängerrechte sperren die Ordnerauswahl. Team Folders sind nicht unterstützt.
 - Gäste sehen die angebotenen Ordnernamen. Teile einen engeren Startordner, wenn nur ein Teil des Archivs sichtbar sein soll.
 - Punkt-Ordner werden in der Auswahl verborgen. Das ist keine zusätzliche WebDAV-Zugriffsregel.
 - Native Passwörter, Ablaufdatum, Widerruf, Quoten und Upload-Grenzen gelten weiterhin. Die Passwortregeln legt die jeweilige Nextcloud fest.

@@ -31,7 +31,7 @@ class ModeController extends OCSController {
             throw new OCSForbiddenException($this->l->t('Only the person who created this link can change it.'));
         }
         if ($enabled && !ShareMode::supported($share)) {
-            throw new OCSBadRequestException($this->l->t('Folder selection is only available for public links to your own folders.'));
+            throw new OCSBadRequestException($this->l->t('Folder selection requires a public folder link and permission to read, upload and reshare.'));
         }
         ShareMode::set($share, $enabled);
         $share = $this->shares->updateShare($share);

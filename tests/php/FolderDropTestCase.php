@@ -17,15 +17,18 @@ use OCP\Share\IShare;
 use PHPUnit\Framework\TestCase;
 
 abstract class FolderDropTestCase extends TestCase {
+    protected \OCP\Files\IRootFolder $rootFolder;
     protected function setUp(): void {
         parent::setUp();
         $request = $this->request();
         $session = $this->createStub(\OCP\IUserSession::class);
         $session->method('getUser')->willReturn(null);
+        $this->rootFolder = $this->createStub(\OCP\Files\IRootFolder::class);
         $container = $this->createStub(\Psr\Container\ContainerInterface::class);
-        $container->method('get')->willReturnCallback(static fn(string $id) => match ($id) {
+        $container->method('get')->willReturnCallback(fn(string $id) => match ($id) {
             IRequest::class => $request,
             \OCP\IUserSession::class => $session,
+            \OCP\Files\IRootFolder::class => $this->rootFolder,
             default => throw new \LogicException('Unexpected unit-test service: ' . $id),
         });
         \OC::$server = $container;
@@ -39,11 +42,18 @@ abstract class FolderDropTestCase extends TestCase {
     protected function folder(string $name = 'root', string $owner = 'alice', bool $readable = true, bool $creatable = true, bool $shareable = true): Folder {
         $folder = $this->createStub(Folder::class);
         $folder->method('getName')->willReturn($name);
+        $folder->method('getId')->willReturn(42);
         $folder->method('getOwner')->willReturn($this->user($owner));
         $folder->method('isReadable')->willReturn($readable);
         $folder->method('isCreatable')->willReturn($creatable);
         $folder->method('isShareable')->willReturn($shareable);
         return $folder;
+    }
+
+    protected function mountForCreator(?Folder $folder, string $creator = 'alice'): void {
+        $userFolder = $this->createStub(Folder::class);
+        $userFolder->method('getFirstNodeById')->willReturnCallback(static fn(int $id) => $id === 42 ? $folder : null);
+        $this->rootFolder->method('getUserFolder')->willReturnCallback(static fn(string $uid) => $uid === $creator ? $userFolder : null);
     }
 
     protected function share(?Node $node = null, mixed $enabled = true, int $permissions = 4, string $owner = 'alice', int $type = 3): IShare {

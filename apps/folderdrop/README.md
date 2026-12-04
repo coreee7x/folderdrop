@@ -6,7 +6,7 @@ FolderDrop supports Nextcloud 34 and 35 and is available in the [Nextcloud App S
 
 ## Usage
 
-1. As the folder owner, open its **Sharing** sidebar in **Files**.
+1. Open the folder's **Sharing** sidebar in **Files**. Use your own folder or one received through a regular user/group share with permission to read, create files and reshare.
 2. Create a public link or choose **Customize link** from an existing link's actions.
 3. Under **Advanced settings**, enable **Upload with folder selection** and select **Update share**.
 4. Wait for successful saving before distributing the normal `/s/…` link. Set a native password and expiration date first if needed.
@@ -45,7 +45,7 @@ The build source is `tools/folderdrop-ui/sharing.js`. A readable mirror is gener
 - `@nextcloud/sharing/ui` registers a web component in the native editor's advanced settings. Its save callback calls an authenticated OCS route, which updates the existing share through `IManager`. No additional public links are created.
 - The native `folderdrop/enabled=true` share attribute identifies the mode. `BeforeShareCreatedEvent` enforces CREATE when a link is created with this attribute. Global middleware guards PUT requests to the documented OCS share-update endpoint before persistence, using public request/share interfaces. It does not import or identify a private sharing controller.
 - An `IPublicShareTemplateProvider` renders folder selection at the normal `/s/{token}` URL after Nextcloud's native password gate. The JSON endpoint extends `PublicShareController` and checks the same password-bound session. Password changes, expiry and revocation also protect the folder endpoint.
-- JSON returns only names and relative paths of immediate subfolders. Empty, dot-prefixed and backslash-containing path segments are rejected. Hidden folders and folders owned by other users are not offered. Files are never returned as destinations.
+- JSON returns only names and relative paths of immediate subfolders. Reshares are resolved in the link creator's current filesystem, so revoked or reduced recipient permissions deny folder selection. Empty, dot-prefixed and backslash-containing path segments are rejected. Hidden folders and folders with a different original owner are not offered. Files are never returned as destinations.
 - Uploads use PUT through **Nextcloud Public DAV**. The app never writes guest uploads directly to storage. Nextcloud checks permissions, quota, paths and collisions. `If-None-Match: *` prevents replacement of an existing file.
 
 The extension's callback runs after the native save. Wait for successful completion before distributing a link. Errors are displayed; the previous native sharing settings may still apply after a failed first activation. Middleware protects already-enabled links against accidental READ permissions.
@@ -58,7 +58,7 @@ The current app needs no persistent table. Uninstalling leaves ordinary CREATE-o
 
 ## Limits
 
-- Own folders, public links and Nextcloud **34–35**. Internal group shares, reshares of another user's folders and Team Folders are unsupported.
+- Public links and Nextcloud **34–35**. Own folders and folders received through regular user/group shares are supported. Received folders require READ, CREATE and SHARE rights; the public link itself stays CREATE-only. The mode is set on the public link, not on the internal user/group share. Team Folders are unsupported.
 - Offered subfolder names are visible within the shared root. Share a narrower root when needed. Hiding dot-prefixed folders in the picker does not add a DAV access restriction.
 - Multiple-file selection with individual PUT requests, progress and results. No chunking, resume or local directory upload. Webserver/PHP upload limits apply.
 - English source with German translations selected through Nextcloud's language settings. Other Nextcloud major versions and installation on Hetzner remain unverified.

@@ -41,7 +41,8 @@ class PublicController extends PublicShareController {
     public function folders(string $token, string $path = ''): DataResponse {
         $headers = ['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex, nofollow'];
         try {
-            $folder = $this->share->getNode();
+            $folder = ShareMode::sourceFolder($this->share);
+            if ($folder === null) { throw new \RuntimeException(); }
             foreach ($path === '' ? [] : explode('/', $path) as $segment) {
                 if ($segment === '' || str_starts_with($segment, '.') || str_contains($segment, '\\') || str_contains($segment, "\0")) {
                     throw new \RuntimeException();
@@ -62,7 +63,7 @@ class PublicController extends PublicShareController {
         }
     }
     private function allowed(mixed $node): bool {
-        return $node instanceof Folder && $node->getOwner()?->getUID() === $this->share->getSharedBy()
+        return $node instanceof Folder && $node->getOwner()?->getUID() === $this->share->getNode()->getOwner()?->getUID()
             && $node->isReadable() && $node->isCreatable();
     }
 }

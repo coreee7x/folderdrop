@@ -71,6 +71,17 @@ final class PublicControllerTest extends FolderDropTestCase {
         self::assertSame(404, $this->controller($this->share($root))->folders('synthetic-token', 'foreign')->getStatus());
     }
 
+    public function testReshareListsOnlyTheRecipientsAccessibleChildren(): void {
+        $owned = $this->folder(owner: 'bob');
+        $owned->method('getDirectoryListing')->willThrowException(new \LogicException('Owner view must not be listed'));
+        $received = $this->folder(owner: 'bob');
+        $received->method('getDirectoryListing')->willReturn([$this->folder('Camp', 'bob'),
+            $this->folder('readonly', 'bob', creatable: false), $this->folder('foreign', 'charlie')]);
+        $this->mountForCreator($received);
+        self::assertSame(['path' => '', 'folders' => [['name' => 'Camp', 'path' => 'Camp']]],
+            $this->controller($this->share($owned))->folders('synthetic-token')->getData());
+    }
+
     public function testInvalidAndInactiveTokensFailClosed(): void {
         self::assertFalse($this->controller($this->share(enabled: false))->isValidToken());
         $manager = $this->createStub(IManager::class);
@@ -78,6 +89,20 @@ final class PublicControllerTest extends FolderDropTestCase {
         $controller = new PublicController('folderdrop', $this->request(), $this->createStub(ISession::class), $manager, $this->l10n());
         $controller->setToken('missing');
         self::assertFalse($controller->isValidToken());
+    }
+
+    public function testRevokedRecipientAccessIsRecheckedBeforeListing(): void {
+        $owned = $this->folder(owner: 'bob');
+        $received = $this->folder(owner: 'bob');
+        $userFolder = $this->createStub(\OCP\Files\Folder::class);
+        $available = true;
+        $userFolder->method('getFirstNodeById')->willReturnCallback(static function () use (&$available, $received) {
+            return $available ? $received : null;
+        });
+        $this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+        $controller = $this->controller($this->share($owned));
+        $available = false;
+        self::assertSame(404, $controller->folders('synthetic-token')->getStatus());
     }
 
     public function testNativeAuthenticationRequiresTheCurrentPasswordHash(): void {
